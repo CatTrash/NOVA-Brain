@@ -1,0 +1,1778 @@
+{
+  "generated_at": "2026-12-30",
+  "num_videos": 20,
+  "num_telemetry": 20,
+  "reencoded_embed_crf": 36,
+  "milestones": [
+    {
+      "step": 1,
+      "code": "Fase 1",
+      "title": "Percepción Base (9 Clases)",
+      "subtitle": "Simulador 3D inicial + RoadNetMultiTask",
+      "color": "#64748b",
+      "status": "Completada",
+      "metrics": {
+        "mAP50 Seco": "0.862",
+        "Clases": "9 clases",
+        "Carriles mIoU": "0.912",
+        "Resolución": "256×160"
+      },
+      "summary": "Primera red neuronal multitarea entrenada desde cero en CPU para detección 2D, distancia 3D, segmentación de carriles y geometría ego."
+    },
+    {
+      "step": 2,
+      "code": "Fase 1.5",
+      "title": "Mejora HD y 12 Clases",
+      "subtitle": "Render 640×400 anti-aliased (SSAA) + ciclistas, motos y cebras",
+      "color": "#0ea5e9",
+      "status": "Completada",
+      "metrics": {
+        "mAP50 Seco": "0.8988",
+        "mIoU Carril+Cebra": "0.9461",
+        "Error 3D MAE": "2.28 m",
+        "Velocidad CPU": "96.9 FPS"
+      },
+      "summary": "Salto a renderizado HD sin pixelado con antialiasing subpíxel, dataset synthetic_v2 (4,000 frames) y 12 clases incluyendo cebra peatonal."
+    },
+    {
+      "step": 3,
+      "code": "Fase 1.6",
+      "title": "Lluvia Progresiva y Rutas 500 m",
+      "subtitle": "Física de asfalto mojado + fine-tuning robusto a tormenta",
+      "color": "#06b6d4",
+      "status": "Completada",
+      "metrics": {
+        "mAP50 Lluvia": "0.8833",
+        "Ganancia Lluvia": "+8.5 pts",
+        "mAP50 Seco": "0.8926",
+        "Escenarios": "5 × 500 m"
+      },
+      "summary": "Lluvia progresiva continua (0 % → 100 %), física de agarre reducido en frenado/giro, reciclaje de tráfico en 500 m y fine-tuning best_rain.pt."
+    },
+    {
+      "step": 4,
+      "code": "Fase 2",
+      "title": "Piloto Autónomo Híbrido (Optimizado 500 m)",
+      "subtitle": "PerceptionTracker + FSM (13 estados) + Stanley/Pure Pursuit",
+      "color": "#22c55e",
+      "status": "Optimizada 500 m",
+      "metrics": {
+        "Completado 500 m": "4/5 (80 %)",
+        "Sin Colisión (5×500m)": "100.0 %",
+        "Carril (±0.9m)": "100.00 %",
+        "Dist. Media": "498.3 / 500 m",
+        "FPS Lazo Cerrado": "31.9 FPS"
+      },
+      "summary": "Controlador híbrido 100 % basado en percepción en vivo (cero fuga de ground truth) optimizado para evitar bloqueos peatonales fuera de carril y adelantar obstáculos en lluvia sobre rutas 5×500 m."
+    },
+    {
+      "step": 5,
+      "code": "Fase 3 v1",
+      "title": "Política Aprendida (BC + DAgger v1)",
+      "subtitle": "DrivingPolicyNet (106k params, GRU) entrenada en seco",
+      "color": "#f59e0b",
+      "status": "Completada",
+      "metrics": {
+        "Completado 500 m": "1/5 (20 %)",
+        "Sin Colisión (5×500m)": "80.0 %",
+        "Carril (±0.9m)": "95.46 %",
+        "Dist. Media": "193.6 / 500 m",
+        "FPS Lazo Cerrado": "30.7 FPS"
+      },
+      "summary": "Primera política neuronal de imitación entrenada sobre 124 episodios (15,940 transiciones). Sirve de línea base honesta frente al dominio de 500 m con tormenta."
+    },
+    {
+      "step": 6,
+      "code": "Fase 4",
+      "title": "Prueba de Aprendizaje por Refuerzo (PPO)",
+      "subtitle": "Actor-Critic + GAE + Clipped Surrogate + Ancla KL",
+      "color": "#a855f7",
+      "status": "Completada",
+      "metrics": {
+        "Completado 500 m": "1/5 (20 %)",
+        "Sin Colisión (5×500m)": "40.0 %",
+        "Carril (±0.9m)": "99.18 %",
+        "Dist. Media": "186.8 / 500 m",
+        "FPS Lazo Cerrado": "34.0 FPS"
+      },
+      "summary": "Fine-tuning por refuerzo en lazo cerrado con percepción de lluvia en vivo y recompensa de progreso, carril, suavidad y seguridad en normas de tránsito."
+    },
+    {
+      "step": 7,
+      "code": "Fase 3.5",
+      "title": "Refinamiento Política Fase 3 (DAgger v2)",
+      "subtitle": "DAgger dirigido sobre experto 500 m optimizado + lluvia, curvas y EMA",
+      "color": "#38bdf8",
+      "status": "Optimizada 500 m",
+      "metrics": {
+        "Completado 500 m": "4/5 (80 %)",
+        "Sin Colisión (5×500m)": "80.0 %",
+        "Carril (±0.9m)": "100.00 %",
+        "Dist. Media": "445.2 / 500 m",
+        "FPS Lazo Cerrado": "37.0 FPS"
+      },
+      "summary": "Política neuronal reentrenada con DAgger sobre el experto híbrido mejorado en lluvia progresiva (0–100 %), curvas de montaña, 3 carriles y cebras urbanas."
+    }
+  ],
+  "long_benchmarks": {
+    "phase2": {
+      "available": true,
+      "phase_id": "phase2",
+      "phase_label": "Fase 2 — Controlador Híbrido (FSM + Stanley)",
+      "short_label": "Fase 2: Híbrido",
+      "color": "#22c55e",
+      "tag": "Experto Percepción",
+      "description": "Seguimiento temporal + Máquina de Estados Finitos + control lateral Stanley/Pure Pursuit 100 % con percepción en vivo.",
+      "aggregate": {
+        "num_episodes": 5,
+        "total_distance_m": 2491.5,
+        "target_total_distance_m": 2500.0,
+        "avg_distance_m": 498.3,
+        "completion_rate_pct": 80.0,
+        "collision_free_rate_pct": 100.0,
+        "total_collisions": 0,
+        "off_road_rate_pct": 0.0,
+        "lane_keeping_pct": 100.0,
+        "mean_abs_lateral_error_m": 0.062,
+        "red_light_compliance_pct": 100.0,
+        "stop_sign_compliance_pct": 100.0,
+        "pedestrian_crosswalk_safety_pct": 100.0,
+        "obstacle_avoidance_success_pct": 100.0,
+        "avg_speed_mps": 8.25,
+        "mean_abs_steer_rate": 0.0052,
+        "closed_loop_fps": 31.9,
+        "avg_perception_ms": 30.21,
+        "avg_control_ms": 1.1
+      },
+      "rain_breakdown": {
+        "dry": {
+          "steps": 525,
+          "mean_abs_lateral_error_m": 0.069,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 7.88,
+          "collisions": 0
+        },
+        "drizzle": {
+          "steps": 912,
+          "mean_abs_lateral_error_m": 0.061,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 7.56,
+          "collisions": 0
+        },
+        "rain": {
+          "steps": 1218,
+          "mean_abs_lateral_error_m": 0.056,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 7.98,
+          "collisions": 0
+        },
+        "storm": {
+          "steps": 534,
+          "mean_abs_lateral_error_m": 0.071,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 7.8,
+          "collisions": 0
+        }
+      },
+      "episodes": [
+        {
+          "scenario": "urbano_cebra_lluvia",
+          "seed": 501,
+          "distance_m": 489.8,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.053,
+          "avg_speed_mps": 5.77,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0034,
+          "steps": 850,
+          "closed_loop_fps": 31.9,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 192,
+              "mean_abs_lat_m": 0.0604,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 4.588,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 88.09
+            },
+            "drizzle": {
+              "steps": 255,
+              "mean_abs_lat_m": 0.0476,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 5.747,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 146.54
+            },
+            "rain": {
+              "steps": 353,
+              "mean_abs_lat_m": 0.0518,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 5.841,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 206.19
+            },
+            "storm": {
+              "steps": 50,
+              "mean_abs_lat_m": 0.0654,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 9.796,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 48.98
+            }
+          }
+        },
+        {
+          "scenario": "semaforos_pare_tormenta",
+          "seed": 502,
+          "distance_m": 500.2,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.044,
+          "avg_speed_mps": 6.83,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0037,
+          "steps": 732,
+          "closed_loop_fps": 31.9,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 108,
+              "mean_abs_lat_m": 0.0427,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.932,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 74.87
+            },
+            "drizzle": {
+              "steps": 191,
+              "mean_abs_lat_m": 0.054,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.506,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 124.27
+            },
+            "rain": {
+              "steps": 242,
+              "mean_abs_lat_m": 0.0477,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 7.243,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 175.27
+            },
+            "storm": {
+              "steps": 191,
+              "mean_abs_lat_m": 0.0297,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.589,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 125.84
+            }
+          }
+        },
+        {
+          "scenario": "obra_adelantamiento_mojado",
+          "seed": 503,
+          "distance_m": 500.5,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.036,
+          "avg_speed_mps": 10.49,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0053,
+          "steps": 478,
+          "closed_loop_fps": 31.9,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 79,
+              "mean_abs_lat_m": 0.0636,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.836,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 93.07
+            },
+            "drizzle": {
+              "steps": 138,
+              "mean_abs_lat_m": 0.0276,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.305,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 156.01
+            },
+            "rain": {
+              "steps": 218,
+              "mean_abs_lat_m": 0.033,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 10.069,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 219.51
+            },
+            "storm": {
+              "steps": 43,
+              "mean_abs_lat_m": 0.0386,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 7.426,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 31.93
+            }
+          }
+        },
+        {
+          "scenario": "autopista_3carriles_mixto",
+          "seed": 504,
+          "distance_m": 500.8,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.067,
+          "avg_speed_mps": 10.46,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0041,
+          "steps": 479,
+          "closed_loop_fps": 31.9,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 73,
+              "mean_abs_lat_m": 0.0538,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.299,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 82.48
+            },
+            "drizzle": {
+              "steps": 144,
+              "mean_abs_lat_m": 0.0673,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 9.638,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 138.78
+            },
+            "rain": {
+              "steps": 190,
+              "mean_abs_lat_m": 0.063,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 10.252,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 194.79
+            },
+            "storm": {
+              "steps": 72,
+              "mean_abs_lat_m": 0.0925,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.775,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 84.78
+            }
+          }
+        },
+        {
+          "scenario": "curvas_montana_tormenta",
+          "seed": 505,
+          "distance_m": 500.1,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.109,
+          "avg_speed_mps": 7.69,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0096,
+          "steps": 650,
+          "closed_loop_fps": 31.9,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 73,
+              "mean_abs_lat_m": 0.1502,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 10.247,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 74.79
+            },
+            "drizzle": {
+              "steps": 184,
+              "mean_abs_lat_m": 0.1095,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.738,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 123.97
+            },
+            "rain": {
+              "steps": 215,
+              "mean_abs_lat_m": 0.0876,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 8.195,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 176.15
+            },
+            "storm": {
+              "steps": 178,
+              "mean_abs_lat_m": 0.1172,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 7.034,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 125.19
+            }
+          }
+        }
+      ]
+    },
+    "phase3_v1": {
+      "available": true,
+      "phase_id": "phase3_v1",
+      "phase_label": "Fase 3 — Política Aprendida v1 (BC + DAgger)",
+      "short_label": "Fase 3: BC+DAgger v1",
+      "color": "#f59e0b",
+      "tag": "Imitación Base",
+      "description": "Red DrivingPolicyNet (106,695 params, GRU temporal) entrenada en seco con Behavior Cloning + 3 iteraciones DAgger.",
+      "aggregate": {
+        "num_episodes": 5,
+        "total_distance_m": 968.1,
+        "target_total_distance_m": 2500.0,
+        "avg_distance_m": 193.6,
+        "completion_rate_pct": 20.0,
+        "collision_free_rate_pct": 80.0,
+        "total_collisions": 1,
+        "off_road_rate_pct": 0.0,
+        "lane_keeping_pct": 95.46,
+        "mean_abs_lateral_error_m": 0.319,
+        "red_light_compliance_pct": 100.0,
+        "stop_sign_compliance_pct": 100.0,
+        "pedestrian_crosswalk_safety_pct": 100.0,
+        "obstacle_avoidance_success_pct": 50.0,
+        "avg_speed_mps": 5.21,
+        "mean_abs_steer_rate": 0.0152,
+        "closed_loop_fps": 30.7,
+        "avg_perception_ms": 29.64,
+        "avg_control_ms": 2.9
+      },
+      "rain_breakdown": {
+        "dry": {
+          "steps": 621,
+          "mean_abs_lateral_error_m": 0.573,
+          "lane_keeping_pct": 77.67,
+          "avg_speed_mps": 5.6,
+          "collisions": 1
+        },
+        "drizzle": {
+          "steps": 2173,
+          "mean_abs_lateral_error_m": 0.268,
+          "lane_keeping_pct": 98.98,
+          "avg_speed_mps": 1.58,
+          "collisions": 0
+        },
+        "rain": {
+          "steps": 166,
+          "mean_abs_lateral_error_m": 0.266,
+          "lane_keeping_pct": 95.54,
+          "avg_speed_mps": 11.73,
+          "collisions": 0
+        },
+        "storm": {
+          "steps": 75,
+          "mean_abs_lateral_error_m": 0.41,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 11.27,
+          "collisions": 0
+        }
+      },
+      "episodes": [
+        {
+          "scenario": "urbano_cebra_lluvia",
+          "seed": 501,
+          "distance_m": 223.6,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 99.05,
+          "mean_abs_lateral_error_m": 0.411,
+          "avg_speed_mps": 2.65,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0108,
+          "steps": 850,
+          "closed_loop_fps": 30.7,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 182,
+              "mean_abs_lat_m": 0.2088,
+              "lane_keeping_pct": 95.4,
+              "avg_speed_mps": 4.844,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 87.96
+            },
+            "drizzle": {
+              "steps": 668,
+              "mean_abs_lat_m": 0.4638,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 2.032,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 135.64
+            },
+            "rain": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        },
+        {
+          "scenario": "semaforos_pare_tormenta",
+          "seed": 502,
+          "distance_m": 90.2,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.171,
+          "avg_speed_mps": 1.07,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0068,
+          "steps": 850,
+          "closed_loop_fps": 30.7,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 161,
+              "mean_abs_lat_m": 0.3343,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 4.659,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 74.92
+            },
+            "drizzle": {
+              "steps": 689,
+              "mean_abs_lat_m": 0.134,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 0.221,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 15.23
+            },
+            "rain": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        },
+        {
+          "scenario": "obra_adelantamiento_mojado",
+          "seed": 503,
+          "distance_m": 26.3,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 1,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.301,
+          "avg_speed_mps": 9.87,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.022,
+          "steps": 27,
+          "closed_loop_fps": 30.7,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 27,
+              "mean_abs_lat_m": 0.3009,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 9.736,
+              "collisions": 1,
+              "off_road": 0,
+              "distance_m": 26.26
+            },
+            "drizzle": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "rain": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        },
+        {
+          "scenario": "autopista_3carriles_mixto",
+          "seed": 504,
+          "distance_m": 500.7,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 92.28,
+          "mean_abs_lateral_error_m": 0.291,
+          "avg_speed_mps": 10.94,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0259,
+          "steps": 458,
+          "closed_loop_fps": 30.7,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 69,
+              "mean_abs_lat_m": 0.1001,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 12.036,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 83.03
+            },
+            "drizzle": {
+              "steps": 148,
+              "mean_abs_lat_m": 0.366,
+              "lane_keeping_pct": 85.0,
+              "avg_speed_mps": 9.385,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 138.74
+            },
+            "rain": {
+              "steps": 166,
+              "mean_abs_lat_m": 0.2658,
+              "lane_keeping_pct": 95.54,
+              "avg_speed_mps": 11.731,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 194.41
+            },
+            "storm": {
+              "steps": 75,
+              "mean_abs_lat_m": 0.4104,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.273,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 84.53
+            }
+          }
+        },
+        {
+          "scenario": "curvas_montana_tormenta",
+          "seed": 505,
+          "distance_m": 127.3,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 85.97,
+          "mean_abs_lateral_error_m": 0.42,
+          "avg_speed_mps": 1.52,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0108,
+          "steps": 850,
+          "closed_loop_fps": 30.7,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 182,
+              "mean_abs_lat_m": 1.369,
+              "lane_keeping_pct": 28.4,
+              "avg_speed_mps": 4.129,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 74.85
+            },
+            "drizzle": {
+              "steps": 668,
+              "mean_abs_lat_m": 0.1894,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 0.788,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 52.5
+            },
+            "rain": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        }
+      ]
+    },
+    "phase4_ppo": {
+      "available": true,
+      "phase_id": "phase4_ppo",
+      "phase_label": "Fase 4 — Política Aprendizaje por Refuerzo (PPO)",
+      "short_label": "Fase 4: PPO (RL)",
+      "color": "#a855f7",
+      "tag": "RL Actor-Critic",
+      "description": "PPOActorCritic inicializado desde BC, optimizado con GAE, clipped surrogate y ancla KL sobre rutas largas con lluvia progresiva.",
+      "aggregate": {
+        "num_episodes": 5,
+        "total_distance_m": 934.2,
+        "target_total_distance_m": 2500.0,
+        "avg_distance_m": 186.8,
+        "completion_rate_pct": 20.0,
+        "collision_free_rate_pct": 40.0,
+        "total_collisions": 3,
+        "off_road_rate_pct": 0.0,
+        "lane_keeping_pct": 99.18,
+        "mean_abs_lateral_error_m": 0.183,
+        "red_light_compliance_pct": 100.0,
+        "stop_sign_compliance_pct": 100.0,
+        "pedestrian_crosswalk_safety_pct": 80.0,
+        "obstacle_avoidance_success_pct": 0.0,
+        "avg_speed_mps": 5.53,
+        "mean_abs_steer_rate": 0.0187,
+        "closed_loop_fps": 34.0,
+        "avg_perception_ms": 26.4,
+        "avg_control_ms": 3.03
+      },
+      "rain_breakdown": {
+        "dry": {
+          "steps": 520,
+          "mean_abs_lateral_error_m": 0.307,
+          "lane_keeping_pct": 93.27,
+          "avg_speed_mps": 6.67,
+          "collisions": 1
+        },
+        "drizzle": {
+          "steps": 1441,
+          "mean_abs_lateral_error_m": 0.174,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 1.98,
+          "collisions": 1
+        },
+        "rain": {
+          "steps": 322,
+          "mean_abs_lateral_error_m": 0.174,
+          "lane_keeping_pct": 99.64,
+          "avg_speed_mps": 6.78,
+          "collisions": 1
+        },
+        "storm": {
+          "steps": 71,
+          "mean_abs_lateral_error_m": 0.247,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 11.87,
+          "collisions": 0
+        }
+      },
+      "episodes": [
+        {
+          "scenario": "urbano_cebra_lluvia",
+          "seed": 501,
+          "distance_m": 93.2,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 1,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.212,
+          "avg_speed_mps": 5.27,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0233,
+          "steps": 178,
+          "closed_loop_fps": 34.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 167,
+              "mean_abs_lat_m": 0.217,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 5.29,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 88.22
+            },
+            "drizzle": {
+              "steps": 11,
+              "mean_abs_lat_m": 0.124,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 4.533,
+              "collisions": 1,
+              "off_road": 0,
+              "distance_m": 4.98
+            },
+            "rain": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        },
+        {
+          "scenario": "semaforos_pare_tormenta",
+          "seed": 502,
+          "distance_m": 90.5,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.08,
+          "avg_speed_mps": 1.08,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0062,
+          "steps": 850,
+          "closed_loop_fps": 34.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 136,
+              "mean_abs_lat_m": 0.2398,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 5.518,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 74.93
+            },
+            "drizzle": {
+              "steps": 714,
+              "mean_abs_lat_m": 0.05,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 0.218,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 15.59
+            },
+            "rain": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        },
+        {
+          "scenario": "obra_adelantamiento_mojado",
+          "seed": 503,
+          "distance_m": 26.0,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 1,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.083,
+          "avg_speed_mps": 9.43,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0199,
+          "steps": 28,
+          "closed_loop_fps": 34.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 28,
+              "mean_abs_lat_m": 0.0833,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 9.283,
+              "collisions": 1,
+              "off_road": 0,
+              "distance_m": 25.99
+            },
+            "drizzle": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "rain": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        },
+        {
+          "scenario": "autopista_3carriles_mixto",
+          "seed": 504,
+          "distance_m": 500.2,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 99.8,
+          "mean_abs_lateral_error_m": 0.171,
+          "avg_speed_mps": 8.77,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0225,
+          "steps": 571,
+          "closed_loop_fps": 34.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 71,
+              "mean_abs_lat_m": 0.1774,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.713,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 83.14
+            },
+            "drizzle": {
+              "steps": 128,
+              "mean_abs_lat_m": 0.1281,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 10.865,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 139.06
+            },
+            "rain": {
+              "steps": 301,
+              "mean_abs_lat_m": 0.1759,
+              "lane_keeping_pct": 99.62,
+              "avg_speed_mps": 6.444,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 193.76
+            },
+            "storm": {
+              "steps": 71,
+              "mean_abs_lat_m": 0.2475,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.871,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 84.26
+            }
+          }
+        },
+        {
+          "scenario": "curvas_montana_tormenta",
+          "seed": 505,
+          "distance_m": 224.3,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 1,
+          "off_road": false,
+          "lane_keeping_pct": 96.12,
+          "mean_abs_lateral_error_m": 0.37,
+          "avg_speed_mps": 3.09,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0218,
+          "steps": 727,
+          "closed_loop_fps": 34.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 118,
+              "mean_abs_lat_m": 0.6445,
+              "lane_keeping_pct": 70.33,
+              "avg_speed_mps": 6.315,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 74.34
+            },
+            "drizzle": {
+              "steps": 588,
+              "mean_abs_lat_m": 0.3357,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 2.137,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 125.46
+            },
+            "rain": {
+              "steps": 21,
+              "mean_abs_lat_m": 0.1419,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.657,
+              "collisions": 1,
+              "off_road": 0,
+              "distance_m": 24.48
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        }
+      ]
+    },
+    "phase3_refined": {
+      "available": true,
+      "phase_id": "phase3_refined",
+      "phase_label": "Fase 3.5 — Política DAgger Refinada (v2)",
+      "short_label": "Fase 3.5: DAgger Refinado",
+      "color": "#38bdf8",
+      "tag": "Imitación Lluvia+Curvas",
+      "description": "4 iteraciones de DAgger dirigidas a lluvia progresiva, curvas de montaña, 3 carriles y cebras, con EMA y calendario coseno.",
+      "aggregate": {
+        "num_episodes": 5,
+        "total_distance_m": 2225.8,
+        "target_total_distance_m": 2500.0,
+        "avg_distance_m": 445.2,
+        "completion_rate_pct": 80.0,
+        "collision_free_rate_pct": 80.0,
+        "total_collisions": 1,
+        "off_road_rate_pct": 0.0,
+        "lane_keeping_pct": 100.0,
+        "mean_abs_lateral_error_m": 0.076,
+        "red_light_compliance_pct": 100.0,
+        "stop_sign_compliance_pct": 66.7,
+        "pedestrian_crosswalk_safety_pct": 80.0,
+        "obstacle_avoidance_success_pct": 50.0,
+        "avg_speed_mps": 8.16,
+        "mean_abs_steer_rate": 0.011,
+        "closed_loop_fps": 37.0,
+        "avg_perception_ms": 24.38,
+        "avg_control_ms": 2.65
+      },
+      "rain_breakdown": {
+        "dry": {
+          "steps": 521,
+          "mean_abs_lateral_error_m": 0.07,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 7.93,
+          "collisions": 0
+        },
+        "drizzle": {
+          "steps": 908,
+          "mean_abs_lateral_error_m": 0.079,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 7.62,
+          "collisions": 0
+        },
+        "rain": {
+          "steps": 1087,
+          "mean_abs_lateral_error_m": 0.076,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 7.54,
+          "collisions": 1
+        },
+        "storm": {
+          "steps": 371,
+          "mean_abs_lateral_error_m": 0.077,
+          "lane_keeping_pct": 100.0,
+          "avg_speed_mps": 8.11,
+          "collisions": 0
+        }
+      },
+      "episodes": [
+        {
+          "scenario": "urbano_cebra_lluvia",
+          "seed": 501,
+          "distance_m": 500.2,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.073,
+          "avg_speed_mps": 5.93,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.01,
+          "steps": 845,
+          "closed_loop_fps": 37.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 194,
+              "mean_abs_lat_m": 0.0688,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 4.525,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 87.79
+            },
+            "drizzle": {
+              "steps": 229,
+              "mean_abs_lat_m": 0.0832,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.411,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 146.79
+            },
+            "rain": {
+              "steps": 343,
+              "mean_abs_lat_m": 0.0669,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.012,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 206.18
+            },
+            "storm": {
+              "steps": 79,
+              "mean_abs_lat_m": 0.0757,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 7.523,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 59.43
+            }
+          }
+        },
+        {
+          "scenario": "semaforos_pare_tormenta",
+          "seed": 502,
+          "distance_m": 500.6,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.07,
+          "avg_speed_mps": 6.97,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.01,
+          "steps": 718,
+          "closed_loop_fps": 37.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 110,
+              "mean_abs_lat_m": 0.0371,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.813,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 74.94
+            },
+            "drizzle": {
+              "steps": 201,
+              "mean_abs_lat_m": 0.0749,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.217,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 124.94
+            },
+            "rain": {
+              "steps": 212,
+              "mean_abs_lat_m": 0.0819,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 8.232,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 174.5
+            },
+            "storm": {
+              "steps": 195,
+              "mean_abs_lat_m": 0.0702,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.471,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 126.17
+            }
+          }
+        },
+        {
+          "scenario": "obra_adelantamiento_mojado",
+          "seed": 503,
+          "distance_m": 500.4,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.076,
+          "avg_speed_mps": 10.52,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0134,
+          "steps": 476,
+          "closed_loop_fps": 37.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 84,
+              "mean_abs_lat_m": 0.0456,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.119,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 93.14
+            },
+            "drizzle": {
+              "steps": 147,
+              "mean_abs_lat_m": 0.0839,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 10.605,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 155.89
+            },
+            "rain": {
+              "steps": 218,
+              "mean_abs_lat_m": 0.0766,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 10.078,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 219.67
+            },
+            "storm": {
+              "steps": 27,
+              "mean_abs_lat_m": 0.0928,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.747,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 31.71
+            }
+          }
+        },
+        {
+          "scenario": "autopista_3carriles_mixto",
+          "seed": 504,
+          "distance_m": 500.1,
+          "target_distance_m": 500.0,
+          "completed": true,
+          "collisions": 0,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.091,
+          "avg_speed_mps": 8.32,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0104,
+          "steps": 601,
+          "closed_loop_fps": 37.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 65,
+              "mean_abs_lat_m": 0.1275,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 12.722,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 82.69
+            },
+            "drizzle": {
+              "steps": 172,
+              "mean_abs_lat_m": 0.094,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 8.073,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 138.84
+            },
+            "rain": {
+              "steps": 294,
+              "mean_abs_lat_m": 0.0814,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 6.633,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 194.99
+            },
+            "storm": {
+              "steps": 70,
+              "mean_abs_lat_m": 0.0928,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 11.936,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 83.55
+            }
+          }
+        },
+        {
+          "scenario": "curvas_montana_tormenta",
+          "seed": 505,
+          "distance_m": 224.6,
+          "target_distance_m": 500.0,
+          "completed": false,
+          "collisions": 1,
+          "off_road": false,
+          "lane_keeping_pct": 100.0,
+          "mean_abs_lateral_error_m": 0.068,
+          "avg_speed_mps": 9.09,
+          "red_light_compliance_pct": 100.0,
+          "stop_sign_compliance_pct": 100.0,
+          "pedestrian_crosswalk_safety_pct": 100.0,
+          "obstacle_avoidance_success_pct": 100.0,
+          "mean_abs_steer_rate": 0.0112,
+          "steps": 247,
+          "closed_loop_fps": 37.0,
+          "rain_breakdown": {
+            "dry": {
+              "steps": 68,
+              "mean_abs_lat_m": 0.0978,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 10.971,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 74.59
+            },
+            "drizzle": {
+              "steps": 159,
+              "mean_abs_lat_m": 0.0545,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 7.881,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 125.31
+            },
+            "rain": {
+              "steps": 20,
+              "mean_abs_lat_m": 0.0794,
+              "lane_keeping_pct": 100.0,
+              "avg_speed_mps": 12.341,
+              "collisions": 1,
+              "off_road": 0,
+              "distance_m": 24.68
+            },
+            "storm": {
+              "steps": 0,
+              "mean_abs_lat_m": 0.0,
+              "lane_keeping_pct": 0.0,
+              "avg_speed_mps": 0.0,
+              "collisions": 0,
+              "off_road": 0,
+              "distance_m": 0.0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "rain_perception": {
+    "available": true,
+    "before_dry": {
+      "mAP50": 0.8988,
+      "distance_mae_m": 2.28,
+      "distance_rel_err_pct": 9.86,
+      "lane_miou": 0.9461,
+      "lane_ego_iou": 0.9849,
+      "lane_marking_iou": 0.8988,
+      "lane_crosswalk_iou": 0.9546,
+      "ego_lateral_mae_m": 0.0528,
+      "ego_heading_mae_deg": 0.843,
+      "fps": 64.6,
+      "per_class_ap50": {
+        "car": 0.7103,
+        "truck": 0.8295,
+        "pedestrian": 0.8935,
+        "cyclist": 0.8433,
+        "motorcycle": 0.882,
+        "traffic_light_red": 0.9922,
+        "traffic_light_yellow": 0.9821,
+        "traffic_light_green": 0.978,
+        "sign_stop": 0.9681,
+        "sign_speed": 0.9541,
+        "obstacle": 0.8421,
+        "crosswalk": 0.9107
+      },
+      "per_class_distance_mae_m": {
+        "car": 3.32,
+        "truck": 5.42,
+        "pedestrian": 1.28,
+        "cyclist": 1.25,
+        "motorcycle": 2.07,
+        "traffic_light_red": 1.41,
+        "traffic_light_yellow": 1.43,
+        "traffic_light_green": 1.68,
+        "sign_stop": 2.7,
+        "sign_speed": 2.24,
+        "obstacle": 2.11,
+        "crosswalk": 1.27
+      }
+    },
+    "before_rain": {
+      "mAP50": 0.798,
+      "distance_mae_m": 2.37,
+      "distance_rel_err_pct": 10.63,
+      "lane_miou": 0.9118,
+      "lane_ego_iou": 0.9525,
+      "lane_marking_iou": 0.8533,
+      "lane_crosswalk_iou": 0.9296,
+      "ego_lateral_mae_m": 0.1272,
+      "ego_heading_mae_deg": 1.303,
+      "fps": 60.1,
+      "per_class_ap50": {
+        "car": 0.5874,
+        "truck": 0.6629,
+        "pedestrian": 0.8067,
+        "cyclist": 0.719,
+        "motorcycle": 0.7081,
+        "traffic_light_red": 0.994,
+        "traffic_light_yellow": 0.9621,
+        "traffic_light_green": 0.9019,
+        "sign_stop": 0.7955,
+        "sign_speed": 0.8279,
+        "obstacle": 0.7085,
+        "crosswalk": 0.9026
+      },
+      "per_class_distance_mae_m": {
+        "car": 4.43,
+        "truck": 4.81,
+        "pedestrian": 1.66,
+        "cyclist": 1.97,
+        "motorcycle": 2.55,
+        "traffic_light_red": 1.49,
+        "traffic_light_yellow": 1.39,
+        "traffic_light_green": 1.77,
+        "sign_stop": 2.24,
+        "sign_speed": 1.78,
+        "obstacle": 1.79,
+        "crosswalk": 1.27
+      }
+    },
+    "after_dry": {
+      "mAP50": 0.8926,
+      "distance_mae_m": 2.337,
+      "distance_rel_err_pct": 9.93,
+      "lane_miou": 0.9474,
+      "lane_ego_iou": 0.9856,
+      "lane_marking_iou": 0.8992,
+      "lane_crosswalk_iou": 0.9574,
+      "ego_lateral_mae_m": 0.049,
+      "ego_heading_mae_deg": 0.828,
+      "fps": 116.7,
+      "per_class_ap50": {
+        "car": 0.7206,
+        "truck": 0.8174,
+        "pedestrian": 0.8453,
+        "cyclist": 0.8452,
+        "motorcycle": 0.8752,
+        "traffic_light_red": 0.9735,
+        "traffic_light_yellow": 0.9753,
+        "traffic_light_green": 0.9821,
+        "sign_stop": 0.9533,
+        "sign_speed": 0.9439,
+        "obstacle": 0.8477,
+        "crosswalk": 0.9313
+      },
+      "per_class_distance_mae_m": {
+        "car": 3.58,
+        "truck": 6.16,
+        "pedestrian": 1.21,
+        "cyclist": 1.27,
+        "motorcycle": 1.93,
+        "traffic_light_red": 1.11,
+        "traffic_light_yellow": 1.12,
+        "traffic_light_green": 1.65,
+        "sign_stop": 2.65,
+        "sign_speed": 2.21,
+        "obstacle": 2.2,
+        "crosswalk": 1.36
+      }
+    },
+    "after_rain": {
+      "mAP50": 0.8833,
+      "distance_mae_m": 2.241,
+      "distance_rel_err_pct": 9.79,
+      "lane_miou": 0.9453,
+      "lane_ego_iou": 0.984,
+      "lane_marking_iou": 0.8966,
+      "lane_crosswalk_iou": 0.9554,
+      "ego_lateral_mae_m": 0.053,
+      "ego_heading_mae_deg": 0.828,
+      "fps": 85.8,
+      "per_class_ap50": {
+        "car": 0.6894,
+        "truck": 0.8185,
+        "pedestrian": 0.8425,
+        "cyclist": 0.8497,
+        "motorcycle": 0.8449,
+        "traffic_light_red": 0.9804,
+        "traffic_light_yellow": 0.98,
+        "traffic_light_green": 0.9428,
+        "sign_stop": 0.945,
+        "sign_speed": 0.9385,
+        "obstacle": 0.833,
+        "crosswalk": 0.9352
+      },
+      "per_class_distance_mae_m": {
+        "car": 3.41,
+        "truck": 5.58,
+        "pedestrian": 1.23,
+        "cyclist": 1.34,
+        "motorcycle": 1.98,
+        "traffic_light_red": 1.19,
+        "traffic_light_yellow": 1.23,
+        "traffic_light_green": 1.45,
+        "sign_stop": 2.35,
+        "sign_speed": 1.96,
+        "obstacle": 2.13,
+        "crosswalk": 1.49
+      }
+    },
+    "finetune_history": [
+      {
+        "epoch": 1,
+        "lr": 0.00114,
+        "epoch_time_s": 157.7,
+        "train_losses": {
+          "total": 1.85
+        },
+        "val_dry_mAP50": 0.8861,
+        "val_dry_lane_miou": 0.944,
+        "val_rain_mAP50": 0.8757,
+        "val_rain_lane_miou": 0.9407,
+        "composite_score": 0.9024
+      },
+      {
+        "epoch": 2,
+        "lr": 0.00084,
+        "epoch_time_s": 156.9,
+        "train_losses": {
+          "total": 1.709
+        },
+        "val_dry_mAP50": 0.8901,
+        "val_dry_lane_miou": 0.9467,
+        "val_rain_mAP50": 0.8811,
+        "val_rain_lane_miou": 0.944,
+        "composite_score": 0.9065
+      },
+      {
+        "epoch": 3,
+        "lr": 0.0004,
+        "epoch_time_s": 163.4,
+        "train_losses": {
+          "total": 1.575
+        },
+        "val_dry_mAP50": 0.9022,
+        "val_dry_lane_miou": 0.945,
+        "val_rain_mAP50": 0.8823,
+        "val_rain_lane_miou": 0.9435,
+        "composite_score": 0.9104
+      },
+      {
+        "epoch": 4,
+        "lr": 0.00013,
+        "epoch_time_s": 165.21,
+        "train_losses": {
+          "total": 1.4374,
+          "obj": 0.0941,
+          "box": 0.197,
+          "cls": 0.0401,
+          "dist": 0.0273,
+          "lane": 0.0624,
+          "ego": 0.0092
+        },
+        "val_dry_mAP50": 0.8987,
+        "val_dry_lane_miou": 0.9462,
+        "val_dry_distance_mae_m": 2.294,
+        "val_rain_mAP50": 0.8879,
+        "val_rain_lane_miou": 0.9445,
+        "val_rain_distance_mae_m": 2.195,
+        "composite_score": 0.9115
+      }
+    ]
+  },
+  "legacy_phase2": {
+    "num_episodes": 8,
+    "collision_free_rate": 1.0,
+    "total_collisions": 0,
+    "off_road_rate": 0.0,
+    "lane_keeping_pct": 99.78,
+    "mean_abs_lateral_error_m": 0.0628,
+    "red_light_compliance_pct": 100.0,
+    "stop_sign_compliance_pct": 100.0,
+    "pedestrian_crosswalk_safety_pct": 100.0,
+    "obstacle_avoidance_success_pct": 100.0,
+    "total_distance_m": 736.9,
+    "avg_speed_mps": 7.277,
+    "mean_abs_steer_rate": 0.00865,
+    "closed_loop_fps": 33.31,
+    "avg_perception_ms": 29.02,
+    "avg_control_ms": 1.008
+  },
+  "legacy_phase3": {
+    "num_episodes": 8,
+    "collision_free_rate": 0.875,
+    "total_collisions": 1,
+    "off_road_rate": 0.0,
+    "lane_keeping_pct": 95.59,
+    "mean_abs_lateral_error_m": 0.2567,
+    "red_light_compliance_pct": 100.0,
+    "stop_sign_compliance_pct": 66.67,
+    "pedestrian_crosswalk_safety_pct": 85.71,
+    "obstacle_avoidance_success_pct": 100.0,
+    "total_distance_m": 723.5,
+    "avg_speed_mps": 7.342,
+    "mean_abs_steer_rate": 0.02149,
+    "closed_loop_fps": 37.93,
+    "avg_perception_ms": 23.77,
+    "avg_control_ms": 3.611,
+    "policy_ms": 2.596,
+    "avg_policy_ms": 2.596,
+    "steer_mae": 0.07696,
+    "throttle_mae": 0.15028,
+    "brake_mae": 0.21229,
+    "brake_event_precision": 0.7008,
+    "brake_event_recall": 0.52,
+    "brake_event_f1": 0.597,
+    "fsm_accuracy": 0.7662,
+    "brake_f1": 0.597
+  }
+}

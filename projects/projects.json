@@ -1,0 +1,58 @@
+{
+  "app_name": "NOVA Brain",
+  "app_subtitle": "Laboratorio de Redes Neuronales",
+  "schema_version": "1.0.0",
+  "default_project": "manejo-autonomo",
+  "projects": [
+    {
+      "id": "manejo-autonomo",
+      "name": "Manejo Autónomo",
+      "short_name": "Manejo Autónomo",
+      "icon": "🚗",
+      "status": "active",
+      "status_label": "Activo · 7 Fases",
+      "version": "v4.0",
+      "category": "Visión + Control + RL",
+      "description": "Sistema completo de conducción autónoma de extremo a extremo: simulador 3D HD con lluvia progresiva (500 m), percepción multitarea de 12 clases, controlador híbrido FSM, imitación BC+DAgger y aprendizaje por refuerzo PPO.",
+      "data_dir": "projects/manejo-autonomo",
+      "tags": [
+        "12 Clases HD",
+        "Lluvia Progresiva",
+        "500 m × 5 Rutas",
+        "BC + DAgger",
+        "PPO RL"
+      ],
+      "repo_path": "/home/antigravity/road-pilot",
+      "created_at": "2026-12-30",
+      "views": [
+        { "id": "simulations", "label": "Simulaciones 500 m", "icon": "🎬" },
+        { "id": "progress", "label": "Progreso y Fases", "icon": "📈" },
+        { "id": "benchmark", "label": "Benchmark 2,500 m", "icon": "📊" },
+        { "id": "perception", "label": "Percepción HD + Lluvia", "icon": "👁️" }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "vision-medica",
+      "name": "Segmentación Médica 3D",
+      "icon": "🧠",
+      "category": "Visión Computacional",
+      "description": "Detección y segmentación volumétrica en MRI/CT con U-Net 3D y métricas Dice/IoU por órgano."
+    },
+    {
+      "id": "robotica-brazo",
+      "name": "Control de Brazo Robótico",
+      "icon": "🦾",
+      "category": "Robótica + RL",
+      "description": "Políticas continuas SAC/PPO para manipulación precisa con cámara cenital y cinemática inversa."
+    },
+    {
+      "id": "prediccion-energia",
+      "name": "Pronóstico de Demanda Energética",
+      "icon": "⚡",
+      "category": "Series Temporales",
+      "description": "Transformers temporales multi-horizonte con intervalos de confianza calibrados y backtesting."
+    }
+  ]
+}

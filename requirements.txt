@@ -1,0 +1,9 @@
+# NOVA Brain — Dependencias de Python
+# ==============================================================================
+# Cero dependencias obligatorias: launch_nova_brain.py y package_desktop.py
+# funcionan 100 % con la biblioteca estándar de Python 3.9+.
+# Además, dist/nova_brain.html funciona directamente en cualquier navegador
+# moderno sin necesidad de instalar Python ni conexión a internet.
+#
+# Dependencia opcional para ventana nativa de escritorio (sin barra de navegador):
+# pywebview>=5.0

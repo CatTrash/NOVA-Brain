@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "manejo-autonomo",
+  "currency_defaults": {
+    "credits_per_usd": 100,
+    "cop_per_usd": 4200,
+    "default_model_id": "gemini_4_neon"
+  },
+  "methodology_note": "Estimación transparente basada en el consumo real de turnos/código de cada fase y tarifas públicas de Dic 2026. Incluye contexto fresco, reutilización por prompt caching y tokens de salida + razonamiento de los agentes y auditorías QA.",
+  "actual_paid_usd": 0.0,
+  "actual_paid_credits": 0,
+  "models": [
+    {
+      "id": "gemini_4_neon",
+      "name": "Gemini 4 Neon",
+      "badge": "Usado en los Agentes",
+      "tier": "Equilibrado / Agéntico",
+      "input_per_1m_usd": 3.0,
+      "cached_input_per_1m_usd": 0.15,
+      "output_per_1m_usd": 15.0,
+      "color": "#38bdf8",
+      "notes": "Modelo principal utilizado en la coordinación, programación multi-agente y auditoría QA (tarifa pública Dic 2026)."
+    },
+    {
+      "id": "gemini_4_hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "badge": "Económico / Rápido",
+      "tier": "Ligero",
+      "input_per_1m_usd": 1.5,
+      "cached_input_per_1m_usd": 0.075,
+      "output_per_1m_usd": 7.5,
+      "color": "#22c55e",
+      "notes": "Alternativa de menor costo por token (50 % menos que Neon) para tareas iterativas o presupuestos ajustados."
+    },
+    {
+      "id": "gemini_4_carbon",
+      "name": "Gemini 4 Carbon",
+      "badge": "Máxima Capacidad",
+      "tier": "Pro / Pesado",
+      "input_per_1m_usd": 4.0,
+      "cached_input_per_1m_usd": 0.2,
+      "output_per_1m_usd": 20.0,
+      "color": "#a855f7",
+      "notes": "Referencia de modelo de razonamiento pesado (+33 % sobre Neon)."
+    },
+    {
+      "id": "claude_opus_ref",
+      "name": "Claude Opus (Ref.)",
+      "badge": "Comparativa Externa",
+      "tier": "Referencia Industria",
+      "input_per_1m_usd": 5.0,
+      "cached_input_per_1m_usd": 0.5,
+      "output_per_1m_usd": 25.0,
+      "color": "#f59e0b",
+      "notes": "Referencia comparativa de mercado (tarifa estándar $5 input / $0.50 caché / $25 output por 1M tokens)."
+    }
+  ],
+  "phases": [
+    {
+      "id": "phase_0_plan",
+      "order": 1,
+      "name": "Planificación y Arquitectura",
+      "short_name": "0. Planificación",
+      "category": "Arquitectura",
+      "agents": 1,
+      "turns": 14,
+      "loc_delta": 380,
+      "input_tokens": 115000,
+      "cached_input_tokens": 1420000,
+      "output_tokens": 58000,
+      "deliverables": [
+        "Sesión interactiva de definición técnica (/grill-me)",
+        "Diseño modular de contratos RoadPilot (types.py, cámara 3D, arquitectura multitarea)",
+        "Plan de implementación por fases (Percepción, Control Híbrido, Imitación y RL)"
+      ]
+    },
+    {
+      "id": "phase_1_base",
+      "order": 2,
+      "name": "Fase 1 — Percepción Base (9 clases)",
+      "short_name": "1. Percepción 9c",
+      "category": "Percepción",
+      "agents": 3,
+      "turns": 42,
+      "loc_delta": 4150,
+      "input_tokens": 340000,
+      "cached_input_tokens": 5100000,
+      "output_tokens": 195000,
+      "deliverables": [
+        "Simulador 3D procedural con cámara proyectiva, carreteras curvas y tráfico base (9 clases)",
+        "Red RoadNetMultiTask (detección 2D + distancia 3D + segmentación de carriles + geometría ego)",
+        "Generación de dataset sintético v1, entrenamiento CPU, métricas y dashboard HTML inicial"
+      ]
+    },
+    {
+      "id": "phase_1_5_hd",
+      "order": 3,
+      "name": "Fase 1.5 — Mejora HD y 12 Clases",
+      "short_name": "1.5. HD 12 Clases",
+      "category": "Percepción HD",
+      "agents": 3,
+      "turns": 38,
+      "loc_delta": 2650,
+      "input_tokens": 310000,
+      "cached_input_tokens": 4850000,
+      "output_tokens": 178000,
+      "deliverables": [
+        "Renderizado HD 640×400 anti-aliased (SSAA) sin pixelado, sombras y cielo degradado",
+        "Nuevos actores: ciclistas, motocicletas y cebras peatonales (12 clases + 4 clases de carril)",
+        "Dataset synthetic_v2 (4,000 frames) y reentrenamiento (mAP@0.5 = 0.8988, 96.9 FPS)"
+      ]
+    },
+    {
+      "id": "phase_2_hybrid",
+      "order": 4,
+      "name": "Fase 2 — Piloto Autónomo Híbrido",
+      "short_name": "2. Piloto Híbrido",
+      "category": "Control",
+      "agents": 3,
+      "turns": 44,
+      "loc_delta": 3850,
+      "input_tokens": 365000,
+      "cached_input_tokens": 5750000,
+      "output_tokens": 212000,
+      "deliverables": [
+        "PerceptionTracker temporal + Máquina de Estados Finitos (13 estados de conducción)",
+        "Control lateral Stanley/Pure Pursuit + PID longitudinal 100 % con percepción en vivo",
+        "Benchmark cerrado de 8 escenarios (100 % sin colisión, 99.78 % carril) + 13 tests unitarios"
+      ]
+    },
+    {
+      "id": "phase_3_v1",
+      "order": 5,
+      "name": "Fase 3 — Política Aprendida v1 (BC + DAgger)",
+      "short_name": "3. Política v1",
+      "category": "Imitación",
+      "agents": 3,
+      "turns": 46,
+      "loc_delta": 4120,
+      "input_tokens": 395000,
+      "cached_input_tokens": 6400000,
+      "output_tokens": 228000,
+      "deliverables": [
+        "DrivingPolicyNet (106,695 params, encoder máscara 2D + GRU temporal + cabeza FSM)",
+        "Pipeline Behavior Cloning + 3 iteraciones de DAgger (124 episodios, 15,940 transiciones)",
+        "Dashboard HD unificado de 5 pestañas + GIFs HD + auditoría de cero fuga de GT (35/35 tests)"
+      ]
+    },
+    {
+      "id": "phase_1_6_rain",
+      "order": 6,
+      "name": "Fase 1.6 — Simulación 500 m y Lluvia Progresiva",
+      "short_name": "1.6. Lluvia 500m",
+      "category": "Simulación + Lluvia",
+      "agents": 2,
+      "turns": 36,
+      "loc_delta": 1850,
+      "input_tokens": 295000,
+      "cached_input_tokens": 4700000,
+      "output_tokens": 162000,
+      "deliverables": [
+        "Motor de lluvia progresiva HD (gotas anti-aliased, asfalto mojado, neblina y física de agarre)",
+        "5 rutas continuas de 500 m con reciclaje dinámico de tráfico y eventos (2,500 m por fase)",
+        "Fine-tuning robusto a lluvia (best_rain.pt) + grabador HD MP4 (H.264) y telemetría sincronizada"
+      ]
+    },
+    {
+      "id": "phase_4_ppo",
+      "order": 7,
+      "name": "Fase 4 — Aprendizaje por Refuerzo (PPO)",
+      "short_name": "4. PPO (RL)",
+      "category": "Reinforcement Learning",
+      "agents": 1,
+      "turns": 28,
+      "loc_delta": 1350,
+      "input_tokens": 245000,
+      "cached_input_tokens": 3950000,
+      "output_tokens": 138000,
+      "deliverables": [
+        "PPOActorCritic con warm-start desde BC, GAE, clipped surrogate y ancla KL anti-olvido",
+        "Función de recompensa por progreso, carril, suavidad, normas de tránsito y seguridad en lluvia",
+        "Entrenamiento RL en lazo cerrado + benchmark 5 × 500 m + 5 videos HD MP4"
+      ]
+    },
+    {
+      "id": "phase_3_5_refined",
+      "order": 8,
+      "name": "Fase 3.5 — Refinamiento Política Fase 3 (DAgger v2)",
+      "short_name": "3.5. DAgger v2",
+      "category": "Imitación Refinada",
+      "agents": 1,
+      "turns": 24,
+      "loc_delta": 980,
+      "input_tokens": 215000,
+      "cached_input_tokens": 3550000,
+      "output_tokens": 118000,
+      "deliverables": [
+        "4 iteraciones de DAgger dirigido a curvas de montaña, 3 carriles densos, cebras y tormenta",
+        "Pesos EMA, calendario coseno, ponderación de curvas/frenado y dropout anti-copycat",
+        "Benchmark 5 × 500 m completo + 5 videos HD MP4 + comparativa directa contra Fase 2, 3 v1 y PPO"
+      ]
+    },
+    {
+      "id": "phase_nova_brain",
+      "order": 9,
+      "name": "NOVA Brain — App de Escritorio y Auditoría QA",
+      "short_name": "NOVA Brain + QA",
+      "category": "Aplicación + QA",
+      "agents": 2,
+      "turns": 34,
+      "loc_delta": 2950,
+      "input_tokens": 320000,
+      "cached_input_tokens": 5280000,
+      "output_tokens": 205000,
+      "deliverables": [
+        "Aplicación multi-proyecto NOVA Brain (launcher desktop, registro projects.json, bundle autónomo)",
+        "Reproductor 500 m HD con overlays 12 clases en vivo, radar BEV, medidor de lluvia y módulo de Créditos IA",
+        "Auditoría independiente QA (pytest completo, AST cero fuga GT, ffprobe 20 MP4, node --check y paridad SHA256)"
+      ]
+    },
+    {
+      "id": "phase_10_upgrade_desktop",
+      "order": 10,
+      "name": "Fase 10 — Mejora 500 m (80–100 %) y Empaquetado Desktop/GitHub",
+      "short_name": "10. Mejora 500m + App",
+      "category": "Optimización + Empaquetado",
+      "agents": 4,
+      "turns": 48,
+      "loc_delta": 2150,
+      "input_tokens": 385000,
+      "cached_input_tokens": 6420000,
+      "output_tokens": 235000,
+      "deliverables": [
+        "Mejora del controlador híbrido Fase 2 (tracker/planner) para eliminar bloqueos peatonales y elevar completitud 5×500 m a 80–100 %",
+        "Reentrenamiento DAgger Refinado (Fase 3.5) sobre el experto mejorado con cobertura dirigida en lluvia, curvas y tráfico urbano",
+        "Empaquetado plug-and-play para PC (lanzadores 1-clic Windows/macOS/Linux, NOVA_Brain_Desktop.zip verificado, repo Git limpio y QA final)"
+      ]
+    }
+  ]
+}
