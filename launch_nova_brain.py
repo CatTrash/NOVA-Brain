@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 from functools import partial
 import http.server
+import json
 import mimetypes
 import os
 from pathlib import Path
@@ -23,15 +24,26 @@ import subprocess
 import sys
 import threading
 import time
+from typing import Any
 import webbrowser
+
+from brain_core.api import BrainAPI
 
 
 APP_DIR = Path(__file__).resolve().parent
 DIST_HTML = APP_DIR / "dist" / "nova_brain.html"
+DEFAULT_DB_PATH = APP_DIR / "data" / "nova_memory.db"
+MAX_API_BODY_BYTES = 1_048_576
 
 
 class RangeHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
     """HTTP handler with Byte-Range support (206 Partial Content) for smooth MP4 seeking."""
+
+    brain_api: BrainAPI | None = None
+
+    def __init__(self, *args: Any, brain_api: BrainAPI | None = None, **kwargs: Any) -> None:
+        self.brain_api = brain_api
+        super().__init__(*args, **kwargs)
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         # Keep launcher console clean unless NOVA_DEBUG=1
@@ -43,7 +55,70 @@ class RangeHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
+    def _is_brain_api_path(self) -> bool:
+        return self.path.startswith("/api/brain/") or self.path == "/api/brain"
+
+    def _send_json(self, status_code: int, payload: dict[str, Any] | None) -> None:
+        self.send_response(status_code)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        if payload is None:
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        if self._is_brain_api_path():
+            self._send_json(204, None)
+            return
+        self._send_json(404, {"error": f"Ruta no encontrada: {self.path}"})
+
+    def do_POST(self) -> None:  # noqa: N802
+        if not self._is_brain_api_path():
+            self._send_json(404, {"error": f"Ruta no encontrada: {self.path}"})
+            return
+        if self.brain_api is None:
+            self._send_json(503, {"error": "API cognitiva no inicializada."})
+            return
+        raw_len = self.headers.get("Content-Length", "0")
+        try:
+            content_len = int(raw_len)
+        except ValueError:
+            self._send_json(400, {"error": "Cabecera Content-Length inválida."})
+            return
+        if content_len < 0:
+            self._send_json(400, {"error": "Cabecera Content-Length inválida."})
+            return
+        if content_len > MAX_API_BODY_BYTES:
+            self._send_json(413, {"error": "Cuerpo de solicitud demasiado grande (máx. 1 MB)."})
+            return
+        body = self.rfile.read(content_len) if content_len > 0 else b""
+        result = self.brain_api.handle_request("POST", self.path, body)
+        if result is None:
+            self._send_json(404, {"error": f"Ruta no encontrada: {self.path}"})
+            return
+        status_code, payload = result
+        self._send_json(status_code, payload)
+
     def do_GET(self) -> None:  # noqa: N802
+        if self._is_brain_api_path():
+            if self.brain_api is None:
+                self._send_json(503, {"error": "API cognitiva no inicializada."})
+                return
+            result = self.brain_api.handle_request("GET", self.path)
+            if result is None:
+                self._send_json(404, {"error": f"Ruta no encontrada: {self.path}"})
+                return
+            status_code, payload = result
+            self._send_json(status_code, payload)
+            return
+
         if self.path in ("/", "", "/index.html"):
             self.path = "/dist/nova_brain.html"
 
@@ -100,10 +175,18 @@ def find_free_port(preferred: int, host: str = "127.0.0.1") -> int:
     return preferred
 
 
-def start_local_server(root_dir: Path, host: str, port: int) -> tuple[http.server.ThreadingHTTPServer, int]:
+def start_local_server(
+    root_dir: Path,
+    host: str,
+    port: int,
+    db_path: Path | str | None = None,
+) -> tuple[http.server.ThreadingHTTPServer, int]:
     actual_port = find_free_port(port, host)
-    handler = partial(RangeHTTPRequestHandler, directory=str(root_dir))
+    resolved_db = Path(db_path) if db_path is not None else root_dir / "data" / "nova_memory.db"
+    brain_api = BrainAPI(resolved_db)
+    handler = partial(RangeHTTPRequestHandler, directory=str(root_dir), brain_api=brain_api)
     server = http.server.ThreadingHTTPServer((host, actual_port), handler)
+    server.brain_api = brain_api  # type: ignore[attr-defined]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     return server, actual_port
@@ -177,6 +260,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _shutdown_server(server: http.server.ThreadingHTTPServer) -> None:
+    server.shutdown()
+    server.server_close()
+    brain_api = getattr(server, "brain_api", None)
+    if brain_api is not None:
+        brain_api.close()
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if not DIST_HTML.is_file():
@@ -184,11 +275,13 @@ def main(argv: list[str] | None = None) -> int:
         print("Ejecuta primero: python -m road_pilot.viz.nova_brain_builder", file=sys.stderr)
         return 1
 
-    server, port = start_local_server(APP_DIR, args.host, args.port)
+    server, port = start_local_server(APP_DIR, args.host, args.port, db_path=DEFAULT_DB_PATH)
     url = f"http://{args.host}:{port}/dist/nova_brain.html"
+    api_url = f"http://{args.host}:{port}/api/brain/status"
     print("═══════════════════════════════════════════════════════════")
     print("  NOVA Brain — Laboratorio de Redes Neuronales")
     print(f"  Servidor local activo: {url}")
+    print(f"  API cognitiva local:   {api_url}")
     print("═══════════════════════════════════════════════════════════")
 
     if args.mode == "server-only":
@@ -199,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         except KeyboardInterrupt:
             pass
         finally:
-            server.shutdown()
+            _shutdown_server(server)
         return 0
 
     if args.mode in ("auto", "webview"):
@@ -216,12 +309,12 @@ def main(argv: list[str] | None = None) -> int:
                 background_color="#070b14",
             )
             webview.start()
-            server.shutdown()
+            _shutdown_server(server)
             return 0
         except Exception:
             if args.mode == "webview":
                 print("[NOVA Brain] pywebview no está instalado. Instala con: pip install pywebview", file=sys.stderr)
-                server.shutdown()
+                _shutdown_server(server)
                 return 1
 
     print("Abriendo NOVA Brain en modo aplicación de escritorio...")
@@ -235,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("\nCerrando NOVA Brain...")
     finally:
-        server.shutdown()
+        _shutdown_server(server)
     return 0
 
 

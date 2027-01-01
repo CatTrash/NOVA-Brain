@@ -1180,6 +1180,483 @@ table.nova-table tr:hover td { background: rgba(30, 41, 59, 0.42); }
   .scenario-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .preview-grid, .tpl-grid { grid-template-columns: 1fr; }
 }
+/* =====================================================================
+   CEREBRO COGNITIVO (FASE 2 — 100 % OFFLINE / CANVAS 2D NATIVO)
+   ===================================================================== */
+.brain-status-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+.brain-stat-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.brain-stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.brain-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+.brain-stat-value.sky { color: var(--accent-sky); }
+.brain-stat-value.emerald { color: var(--accent-emerald); }
+.brain-stat-value.amber { color: var(--accent-amber); }
+.brain-stat-value.violet { color: var(--accent-violet); }
+.brain-reset-box {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brain-offline-banner {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fde68a;
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.brain-offline-banner code {
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #fef3c7;
+  font-size: 12px;
+}
+.brain-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 0.92fr) minmax(420px, 1.28fr);
+  gap: 14px;
+  align-items: start;
+}
+.brain-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.brain-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.brain-card.pulse-highlight {
+  border-color: var(--accent-sky);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), var(--shadow-card);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.brain-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brain-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+.brain-card-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.brain-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.brain-chip {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.brain-chip:hover {
+  border-color: var(--accent-sky);
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.14);
+}
+.brain-chat-log {
+  height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 9, 20, 0.72);
+  border: 1px solid var(--border);
+}
+.brain-chat-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  max-width: 300px;
+  line-height: 1.5;
+}
+.brain-msg {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-width: 94%;
+  word-wrap: break-word;
+}
+.brain-msg.user {
+  align-self: flex-end;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #e0f2fe;
+}
+.brain-msg.brain {
+  align-self: flex-start;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.brain-msg.brain:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+.brain-msg.brain.selected {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25);
+}
+.brain-msg.brain.unknown {
+  border-color: rgba(245, 158, 11, 0.48);
+  background: rgba(120, 53, 15, 0.18);
+}
+.brain-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.brain-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.brain-badge.ok {
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.36);
+  color: #86efac;
+}
+.brain-badge.warn {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fcd34d;
+}
+.brain-badge.info {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #7dd3fc;
+}
+.brain-badge.violet {
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(168, 85, 247, 0.36);
+  color: #d8b4fe;
+}
+.brain-ask-row {
+  display: flex;
+  gap: 8px;
+}
+.brain-input, .brain-select {
+  background: rgba(5, 9, 20, 0.85);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+  min-width: 0;
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+.brain-input:focus, .brain-select:focus {
+  border-color: var(--accent-sky);
+}
+.brain-btn {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+.brain-btn:hover:not(:disabled) {
+  border-color: var(--accent-sky);
+  background: rgba(51, 65, 85, 0.9);
+}
+.brain-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.brain-btn-primary {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #fff;
+}
+.brain-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0369a1, #1d4ed8);
+}
+.brain-btn-emerald {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: rgba(34, 197, 94, 0.48);
+  color: #86efac;
+}
+.brain-btn-emerald:hover:not(:disabled) {
+  background: rgba(22, 163, 74, 0.34);
+}
+.brain-btn-danger-ghost {
+  background: rgba(244, 63, 94, 0.1);
+  border-color: rgba(244, 63, 94, 0.32);
+  color: #fda4af;
+}
+.brain-btn-danger-ghost:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.22);
+}
+.brain-btn-danger {
+  background: #e11d48;
+  border-color: #fb7185;
+  color: #fff;
+}
+.brain-btn-danger:hover:not(:disabled) {
+  background: #be123c;
+}
+.brain-btn-xs {
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+.brain-teach-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.brain-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.brain-field label {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+.brain-field.full { grid-column: 1 / -1; }
+.brain-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brain-slider-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent-sky);
+}
+.brain-feedback {
+  font-size: 12px;
+  min-height: 16px;
+  color: var(--text-soft);
+}
+.brain-feedback.ok { color: #86efac; }
+.brain-feedback.err { color: #fda4af; }
+.brain-unknowns-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.brain-unknown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+.brain-unknown-item strong {
+  color: #fde68a;
+  font-size: 12.5px;
+}
+.brain-unknown-item small {
+  display: block;
+  color: var(--text-soft);
+  font-size: 11px;
+  margin-top: 2px;
+}
+.brain-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.brain-step {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: rgba(6, 182, 212, 0.08);
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.brain-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.brain-step-triple {
+  font-weight: 600;
+  color: #e0f2fe;
+}
+.brain-step-triple .rel {
+  color: #67e8f9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(6, 182, 212, 0.14);
+  margin: 0 4px;
+}
+.brain-step-sub {
+  font-size: 11px;
+  color: var(--text-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brain-conclusion-box {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.34);
+  color: #dcfce7;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.brain-conclusion-box.unknown {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.36);
+  color: #fef3c7;
+}
+.brain-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(500px 260px at 50% 45%, rgba(56, 189, 248, 0.08), transparent 70%),
+    #050914;
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+#brainGraphCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.brain-canvas-hint {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  background: rgba(5, 9, 20, 0.72);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  pointer-events: none;
+}
+.brain-node-inspector {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.brain-node-inspector ul {
+  margin: 6px 0 0 0;
+  padding-left: 18px;
+  color: var(--text-soft);
+}
+.brain-node-inspector li { margin-bottom: 2px; }
+@media (max-width: 1240px) {
+  .brain-status-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brain-reset-box { grid-column: 1 / -1; }
+  .brain-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .brain-teach-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -1332,8 +1809,11 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
     storm: { label: "⛈ Tormenta", color: "#c084fc", bg: "rgba(168,85,247,0.24)" }
   };
 
+  const initialHash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+  const initialRoute = initialHash === "brain" ? "brain" : (initialHash === "costs" ? "costs" : "project");
+
   const state = {
-    route: "project",         // "project" | "costs"
+    route: initialRoute,      // "project" | "brain" | "costs"
     projectView: "simulations", // "simulations" | "progress" | "benchmark" | "perception"
     selectedPhase: "phase3_refined",
     selectedScenario: "obra_adelantamiento_mojado",
@@ -1351,6 +1831,16 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
     expandedCostPhase: null,
     selectedTemplateIdx: 0
   };
+
+  function setRoute(nextRoute, subview) {
+    state.route = nextRoute;
+    if (subview) state.projectView = subview;
+    const hash = nextRoute === "brain" ? "#brain" : (nextRoute === "costs" ? "#costs" : "#project");
+    if (window.location.hash !== hash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", hash);
+    }
+    renderApp();
+  }
 
   // Ensure default phase is available
   if (!NOVA_DATA.long_benchmarks[state.selectedPhase] || !NOVA_DATA.long_benchmarks[state.selectedPhase].available) {
@@ -1462,8 +1952,9 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
 
   function renderSidebar() {
     const listEl = document.getElementById("sidebarProjectsList");
-    const projects = (NOVA_DATA.registry && NOVA_DATA.registry.projects) || [];
-    document.getElementById("projectCountBadge").textContent = String(projects.length);
+    const projects = ((NOVA_DATA.registry && NOVA_DATA.registry.projects) || []).filter(p => p.id !== "cerebro-cognitivo");
+    const totalProjects = projects.length + 1;
+    document.getElementById("projectCountBadge").textContent = String(totalProjects);
 
     const viewDefs = [
       { id: "progress", icon: "📈", label: "Progreso y Fases" },
@@ -1492,19 +1983,33 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
         </div>
       `;
     });
+
+    const isBrainActive = state.route === "brain";
+    html += `
+      <button class="nav-item ${isBrainActive ? "active" : ""}" data-action="open-brain" id="navCognitiveBrain" style="margin-top:6px;">
+        <span class="nav-item-left">
+          <span>🧠</span>
+          <span>Cerebro Cognitivo</span>
+        </span>
+        <span class="nav-badge">Fase 2</span>
+      </button>
+    `;
+
     listEl.innerHTML = html;
 
     listEl.querySelectorAll("[data-action='open-project']").forEach(btn => {
       btn.addEventListener("click", () => {
-        state.route = "project";
-        renderApp();
+        setRoute("project");
+      });
+    });
+    listEl.querySelectorAll("[data-action='open-brain']").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setRoute("brain");
       });
     });
     listEl.querySelectorAll("[data-subview]").forEach(btn => {
       btn.addEventListener("click", () => {
-        state.route = "project";
-        state.projectView = btn.getAttribute("data-subview");
-        renderApp();
+        setRoute("project", btn.getAttribute("data-subview"));
       });
     });
 
@@ -1517,6 +2022,8 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
     const bc = document.getElementById("topBreadcrumb");
     if (state.route === "costs") {
       bc.innerHTML = `<strong>NOVA Brain</strong><span class="sep">›</span><span>Global</span><span class="sep">›</span><strong>Costos en Créditos de IA</strong>`;
+    } else if (state.route === "brain") {
+      bc.innerHTML = `<strong>NOVA Brain</strong><span class="sep">›</span><span>Proyectos</span><span class="sep">›</span><strong>Cerebro Cognitivo</strong>`;
     } else {
       const vObj = viewDefs.find(v => v.id === state.projectView) || viewDefs[1];
       bc.innerHTML = `<strong>NOVA Brain</strong><span class="sep">›</span><span>Manejo Autónomo</span><span class="sep">›</span><strong>${escHtml(vObj.label)}</strong>`;
@@ -1524,7 +2031,15 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
 
     const nVids = Object.keys(NOVA_DATA.videos || {}).length;
     const stText = document.getElementById("topStatusText");
-    if (stText) stText.textContent = `4 Fases · ${nVids} Videos HD · 10 km Simulados`;
+    if (stText) {
+      if (state.route === "brain") {
+        stText.textContent = brainState && brainState.offline
+          ? "Cerebro Cognitivo · Requiere Servidor Local"
+          : "Cerebro Cognitivo · SQLite Local · 0 % IA Gen";
+      } else {
+        stText.textContent = `4 Fases · ${nVids} Videos HD · 10 km Simulados`;
+      }
+    }
 
     const modeEl = document.getElementById("runtimeModeLabel");
     if (modeEl) {
@@ -3256,6 +3771,1238 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
   }
 
   /* =====================================================================
+     CEREBRO COGNITIVO (FASE 2 — 100 % OFFLINE / ZERO LIBRERÍAS EXTERNAS)
+     ===================================================================== */
+  const BRAIN_RELATIONS = [
+    { value: "es_un", label: "es_un (categoría)" },
+    { value: "tiene", label: "tiene (propiedad)" },
+    { value: "causa", label: "causa (efecto)" },
+    { value: "reduce_o_impide", label: "reduce_o_impide" },
+    { value: "requiere", label: "requiere" },
+    { value: "ocurre_en", label: "ocurre_en" },
+    { value: "se_usa_para", label: "se_usa_para" },
+    { value: "es_igual_a", label: "es_igual_a" },
+    { value: "se_opone_a", label: "se_opone_a" },
+    { value: "experimento", label: "experimento" }
+  ];
+
+  const BRAIN_RULE_LABELS = {
+    direct: "Directo",
+    transitivity: "Transitividad",
+    inheritance: "Herencia"
+  };
+
+  const brainState = {
+    initialized: false,
+    offline: window.location.protocol === "file:",
+    offlineReason: window.location.protocol === "file:" ? "file" : "",
+    status: {
+      concepts_count: 0,
+      facts_count: 0,
+      pending_unknowns_count: 0,
+      resolved_unknowns_count: 0,
+      db_size_kb: 0.0
+    },
+    unknowns: [],
+    graph: { limit: 60, total_concepts: 0, nodes: [], edges: [] },
+    simNodes: [],
+    simEdges: [],
+    nodeMap: {},
+    chat: [],
+    selectedChatIdx: -1,
+    highlightedEdgeIds: new Set(),
+    highlightedNodeIds: new Set(),
+    highlightedNodeNames: new Set(),
+    selectedNodeId: null,
+    confirmReset: false,
+    feedbackText: "",
+    feedbackKind: "",
+    draggingNodeId: null,
+    hoveredNodeId: null,
+    dragStartX: 0,
+    dragStartY: 0,
+    dragMoved: 0,
+    graphAlpha: 1.0,
+    graphW: 640,
+    graphH: 390,
+    rafId: null,
+    resizeBound: false
+  };
+
+  function brainNorm(text) {
+    return String(text || "")
+      .trim()
+      .toLowerCase()
+      .replace(/ñ/g, "\u0000")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\u0000/g, "ñ")
+      .replace(/[\s_]+/g, " ")
+      .replace(/^[¿?¡!.,;:()[\]{}"']+|[¿?¡!.,;:()[\]{}"']+$/g, "")
+      .trim();
+  }
+
+  function stopBrainGraphLoop() {
+    if (brainState.rafId !== null) {
+      cancelAnimationFrame(brainState.rafId);
+      brainState.rafId = null;
+    }
+  }
+
+  function markBrainOffline(reason) {
+    brainState.offline = true;
+    brainState.offlineReason = reason || "network";
+    const stText = document.getElementById("topStatusText");
+    if (stText && state.route === "brain") {
+      stText.textContent = "Cerebro Cognitivo · Requiere Servidor Local";
+    }
+  }
+
+  async function brainApiFetch(path, options) {
+    if (window.location.protocol === "file:") {
+      markBrainOffline("file");
+      throw new Error("OFFLINE_FILE_MODE");
+    }
+    const resp = await fetch(path, options || {});
+    let data = null;
+    try {
+      data = await resp.json();
+    } catch (_) {
+      data = {};
+    }
+    if (!resp.ok) {
+      const msg = (data && data.error) ? data.error : `Error HTTP ${resp.status}`;
+      throw new Error(msg);
+    }
+    brainState.offline = false;
+    brainState.offlineReason = "";
+    return data;
+  }
+
+  function updateBrainHighlightsFromAnswer(answer) {
+    brainState.highlightedEdgeIds = new Set();
+    brainState.highlightedNodeIds = new Set();
+    brainState.highlightedNodeNames = new Set();
+    if (!answer || !answer.known) return;
+
+    const tree = answer.reasoning_tree || [];
+    tree.forEach(step => {
+      if (step.fact_id !== undefined && step.fact_id !== null) {
+        brainState.highlightedEdgeIds.add(Number(step.fact_id));
+      }
+      if (step.subject) brainState.highlightedNodeNames.add(brainNorm(step.subject));
+      if (step.object) brainState.highlightedNodeNames.add(brainNorm(step.object));
+    });
+    (answer.conclusions || []).forEach(c => {
+      if (c.subject) brainState.highlightedNodeNames.add(brainNorm(c.subject));
+      if (c.object) brainState.highlightedNodeNames.add(brainNorm(c.object));
+      if (c.object_name) brainState.highlightedNodeNames.add(brainNorm(c.object_name));
+      (c.chain_fact_ids || []).forEach(fid => brainState.highlightedEdgeIds.add(Number(fid)));
+    });
+
+    // Propagate highlight to node IDs connected by highlighted edges
+    (brainState.graph.edges || []).forEach(edge => {
+      if (brainState.highlightedEdgeIds.has(Number(edge.id))) {
+        brainState.highlightedNodeIds.add(Number(edge.source_id));
+        brainState.highlightedNodeIds.add(Number(edge.target_id));
+      }
+    });
+    (brainState.graph.nodes || []).forEach(node => {
+      if (
+        brainState.highlightedNodeNames.has(brainNorm(node.name)) ||
+        brainState.highlightedNodeNames.has(brainNorm(node.display_name))
+      ) {
+        brainState.highlightedNodeIds.add(Number(node.id));
+      }
+    });
+  }
+
+  function syncBrainGraphSimulation() {
+    const prevById = {};
+    brainState.simNodes.forEach(n => { prevById[n.id] = n; });
+
+    const w = Math.max(300, brainState.graphW || 640);
+    const h = Math.max(240, brainState.graphH || 390);
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const nodes = brainState.graph.nodes || [];
+    const total = Math.max(1, nodes.length);
+    const ringR = Math.min(w, h) * (total <= 6 ? 0.28 : 0.34);
+
+    brainState.simNodes = nodes.map((n, idx) => {
+      const prev = prevById[n.id];
+      if (prev) {
+        prev.name = n.name;
+        prev.display_name = n.display_name;
+        prev.degree = n.degree || 0;
+        return prev;
+      }
+      const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
+      return {
+        id: Number(n.id),
+        name: n.name,
+        display_name: n.display_name,
+        degree: n.degree || 0,
+        x: total === 1 ? cx : cx + Math.cos(angle) * ringR,
+        y: total === 1 ? cy : cy + Math.sin(angle) * ringR,
+        vx: 0,
+        vy: 0,
+        pinned: false
+      };
+    });
+
+    brainState.nodeMap = {};
+    brainState.simNodes.forEach(n => { brainState.nodeMap[n.id] = n; });
+
+    brainState.simEdges = (brainState.graph.edges || [])
+      .filter(e => brainState.nodeMap[e.source_id] && brainState.nodeMap[e.target_id])
+      .map(e => ({
+        id: Number(e.id),
+        source_id: Number(e.source_id),
+        target_id: Number(e.target_id),
+        relation: e.relation,
+        frequency: Number(e.frequency || 0),
+        confidence: Number(e.confidence || 0),
+        source_title: e.source_title || "usuario"
+      }));
+
+    if (brainState.selectedNodeId !== null && !brainState.nodeMap[brainState.selectedNodeId]) {
+      brainState.selectedNodeId = null;
+    }
+
+    const activeAnswer = brainState.selectedChatIdx >= 0 ? brainState.chat[brainState.selectedChatIdx] : null;
+    if (activeAnswer && activeAnswer.role === "brain") {
+      updateBrainHighlightsFromAnswer(activeAnswer.data);
+    }
+
+    brainState.graphAlpha = 1.0;
+    startBrainGraphLoop();
+  }
+
+  function stepBrainGraphPhysics() {
+    const nodes = brainState.simNodes;
+    const edges = brainState.simEdges;
+    if (nodes.length === 0) return;
+
+    const w = Math.max(300, brainState.graphW || 640);
+    const h = Math.max(240, brainState.graphH || 390);
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const alpha = brainState.graphAlpha;
+
+    if (alpha < 0.01 && brainState.draggingNodeId === null) {
+      return;
+    }
+
+    // Repulsion between node pairs
+    const repulseK = nodes.length <= 12 ? 4200 : 2800;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i];
+        const b = nodes[j];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let distSq = dx * dx + dy * dy;
+        if (distSq < 1) {
+          dx = (i % 2 === 0 ? 1 : -1) * 1.5;
+          dy = (j % 2 === 0 ? 1 : -1) * 1.5;
+          distSq = dx * dx + dy * dy;
+        }
+        const dist = Math.sqrt(distSq);
+        const force = (repulseK / distSq) * alpha;
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        if (!a.pinned) { a.vx -= fx; a.vy -= fy; }
+        if (!b.pinned) { b.vx += fx; b.vy += fy; }
+      }
+    }
+
+    // Spring attraction along edges
+    const idealLen = nodes.length <= 8 ? 148 : 118;
+    const springK = 0.045;
+    for (let i = 0; i < edges.length; i++) {
+      const e = edges[i];
+      const a = brainState.nodeMap[e.source_id];
+      const b = brainState.nodeMap[e.target_id];
+      if (!a || !b || a.id === b.id) continue;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+      const disp = dist - idealLen;
+      const force = disp * springK * alpha;
+      const fx = (dx / dist) * force;
+      const fy = (dy / dist) * force;
+      if (!a.pinned) { a.vx += fx; a.vy += fy; }
+      if (!b.pinned) { b.vx -= fx; b.vy -= fy; }
+    }
+
+    // Center gravity, damping, clamp
+    const padX = 56;
+    const padY = 38;
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.pinned) {
+        n.vx = 0;
+        n.vy = 0;
+        continue;
+      }
+      n.vx += (cx - n.x) * 0.012 * alpha;
+      n.vy += (cy - n.y) * 0.012 * alpha;
+      n.vx *= 0.82;
+      n.vy *= 0.82;
+      const speed = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+      if (speed > 10) {
+        n.vx = (n.vx / speed) * 10;
+        n.vy = (n.vy / speed) * 10;
+      }
+      n.x = Math.max(padX, Math.min(w - padX, n.x + n.vx));
+      n.y = Math.max(padY, Math.min(h - padY, n.y + n.vy));
+    }
+
+    brainState.graphAlpha = Math.max(0.0, alpha * 0.985);
+  }
+
+  function brainNodeRadius(node) {
+    return Math.min(26, 17 + Math.min(node.degree || 0, 6) * 1.4);
+  }
+
+  function drawBrainGraph() {
+    const canvas = document.getElementById("brainGraphCanvas");
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width));
+    const h = Math.max(220, Math.round(rect.height));
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    brainState.graphW = w;
+    brainState.graphH = h;
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle background grid
+    ctx.save();
+    ctx.strokeStyle = "rgba(148,163,184,0.06)";
+    ctx.lineWidth = 1;
+    for (let gx = 40; gx < w; gx += 40) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 40; gy < h; gy += 40) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+    ctx.restore();
+
+    const nodes = brainState.simNodes;
+    const edges = brainState.simEdges;
+    if (nodes.length === 0) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 13px -apple-system, Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const emptyMsg = brainState.offline
+        ? "Inicia launch_nova_brain.py para ver el mapa mental vivo."
+        : "Memoria en blanco. Enseña un hecho para ver nacer el mapa mental.";
+      ctx.fillText(emptyMsg, w * 0.5, h * 0.5);
+      return;
+    }
+
+    const hasHighlight = brainState.highlightedEdgeIds.size > 0 || brainState.highlightedNodeIds.size > 0;
+
+    // Group parallel edges between same unordered node pair to curve slightly
+    const pairCounts = {};
+    edges.forEach(e => {
+      const k = e.source_id < e.target_id ? `${e.source_id}:${e.target_id}` : `${e.target_id}:${e.source_id}`;
+      pairCounts[k] = (pairCounts[k] || 0) + 1;
+    });
+    const pairSeen = {};
+
+    // Draw edges
+    edges.forEach(e => {
+      const a = brainState.nodeMap[e.source_id];
+      const b = brainState.nodeMap[e.target_id];
+      if (!a || !b) return;
+      const isHi = brainState.highlightedEdgeIds.has(e.id);
+      const isSelEdge = brainState.selectedNodeId !== null && (e.source_id === brainState.selectedNodeId || e.target_id === brainState.selectedNodeId);
+
+      const pairKey = e.source_id < e.target_id ? `${e.source_id}:${e.target_id}` : `${e.target_id}:${e.source_id}`;
+      const idx = pairSeen[pairKey] || 0;
+      pairSeen[pairKey] = idx + 1;
+      const count = pairCounts[pairKey];
+
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const ra = brainNodeRadius(a);
+      const rb = brainNodeRadius(b);
+      const startX = a.x + ux * (ra + 2);
+      const startY = a.y + uy * (ra + 2);
+      const endX = b.x - ux * (rb + 6);
+      const endY = b.y - uy * (rb + 6);
+
+      const curveOffset = count > 1 ? (idx - (count - 1) * 0.5) * 28 : 0;
+      const mx = (startX + endX) * 0.5 - uy * curveOffset;
+      const my = (startY + endY) * 0.5 + ux * curveOffset;
+
+      ctx.save();
+      if (isHi) {
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 3.0;
+        ctx.shadowColor = "rgba(34, 211, 238, 0.85)";
+        ctx.shadowBlur = 12;
+      } else if (isSelEdge) {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.0;
+      } else {
+        ctx.strokeStyle = hasHighlight ? "rgba(148,163,184,0.22)" : "rgba(148,163,184,0.46)";
+        ctx.lineWidth = 1.5;
+      }
+
+      ctx.beginPath();
+      if (a.id === b.id) {
+        ctx.arc(a.x, a.y - ra - 12, 16, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(mx, my, endX, endY);
+      }
+      ctx.stroke();
+
+      // Arrowhead
+      if (a.id !== b.id) {
+        const tx = endX - mx;
+        const ty = endY - my;
+        const tLen = Math.max(1, Math.sqrt(tx * tx + ty * ty));
+        const angle = Math.atan2(ty / tLen, tx / tLen);
+        const arrowLen = isHi ? 10 : 8;
+        ctx.fillStyle = isHi ? "#22d3ee" : (isSelEdge ? "#38bdf8" : (hasHighlight ? "rgba(148,163,184,0.28)" : "rgba(148,163,184,0.68)"));
+        ctx.beginPath();
+        ctx.moveTo(endX + Math.cos(angle) * 4, endY + Math.sin(angle) * 4);
+        ctx.lineTo(endX - Math.cos(angle - 0.5) * arrowLen, endY - Math.sin(angle - 0.5) * arrowLen);
+        ctx.lineTo(endX - Math.cos(angle + 0.5) * arrowLen, endY - Math.sin(angle + 0.5) * arrowLen);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Relation label pill
+      const lx = a.id === b.id ? a.x : (startX + 2 * mx + endX) * 0.25;
+      const ly = a.id === b.id ? a.y - ra - 30 : (startY + 2 * my + endY) * 0.25;
+      ctx.save();
+      ctx.font = (isHi ? "700 " : "500 ") + "10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      const tw = ctx.measureText(e.relation).width;
+      const pw = tw + 10;
+      const ph = 15;
+      ctx.fillStyle = isHi ? "rgba(8, 51, 68, 0.96)" : "rgba(6, 9, 17, 0.86)";
+      ctx.strokeStyle = isHi ? "rgba(34, 211, 238, 0.8)" : "rgba(148, 163, 184, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(lx - pw * 0.5, ly - ph * 0.5, pw, ph, 4);
+      } else {
+        ctx.rect(lx - pw * 0.5, ly - ph * 0.5, pw, ph);
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isHi ? "#67e8f9" : (hasHighlight && !isSelEdge ? "#64748b" : "#cbd5e1");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(e.relation, lx, ly + 0.5);
+      ctx.restore();
+    });
+
+    // Draw nodes
+    nodes.forEach(n => {
+      const r = brainNodeRadius(n);
+      const isHi = brainState.highlightedNodeIds.has(n.id);
+      const isSel = brainState.selectedNodeId === n.id;
+      const isHov = brainState.hoveredNodeId === n.id;
+
+      ctx.save();
+      if (isHi) {
+        ctx.shadowColor = "rgba(34, 197, 94, 0.8)";
+        ctx.shadowBlur = 18;
+      } else if (isSel) {
+        ctx.shadowColor = "rgba(56, 189, 248, 0.85)";
+        ctx.shadowBlur = 14;
+      }
+
+      const grad = ctx.createRadialGradient(n.x - r * 0.3, n.y - r * 0.3, 2, n.x, n.y, r);
+      if (isHi) {
+        grad.addColorStop(0, "#34d399");
+        grad.addColorStop(1, "#0891b2");
+      } else if (isSel) {
+        grad.addColorStop(0, "#7dd3fc");
+        grad.addColorStop(1, "#2563eb");
+      } else if (n.name === "yo") {
+        grad.addColorStop(0, "#c084fc");
+        grad.addColorStop(1, "#6d28d9");
+      } else {
+        grad.addColorStop(0, "#334155");
+        grad.addColorStop(1, "#0f172a");
+      }
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineWidth = (isHi || isSel) ? 2.5 : (isHov ? 2 : 1.5);
+      ctx.strokeStyle = isHi ? "#a7f3d0" : (isSel ? "#bae6fd" : (isHov ? "#38bdf8" : (hasHighlight ? "rgba(148,163,184,0.28)" : "rgba(56,189,248,0.52)")));
+      ctx.stroke();
+      ctx.restore();
+
+      // Label below or nicely centered
+      const label = n.display_name || n.name;
+      ctx.save();
+      ctx.font = (isHi || isSel ? "700 " : "600 ") + "11.5px -apple-system, Inter, sans-serif";
+      const tw = ctx.measureText(label).width;
+      const ly = n.y + r + 11;
+      ctx.fillStyle = isHi ? "rgba(6, 78, 59, 0.9)" : "rgba(6, 9, 17, 0.82)";
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(n.x - tw * 0.5 - 5, ly - 8, tw + 10, 16, 4);
+      } else {
+        ctx.rect(n.x - tw * 0.5 - 5, ly - 8, tw + 10, 16);
+      }
+      ctx.fill();
+      ctx.fillStyle = isHi ? "#d1fae5" : (isSel ? "#e0f2fe" : (hasHighlight ? "#94a3b8" : "#f1f5f9"));
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, n.x, ly + 0.5);
+      ctx.restore();
+
+      // Tiny degree badge inside node
+      ctx.save();
+      ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      ctx.fillStyle = isHi ? "#022c22" : (isSel ? "#082f49" : "#e2e8f0");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(n.degree || 0), n.x, n.y + 0.5);
+      ctx.restore();
+    });
+  }
+
+  function startBrainGraphLoop() {
+    if (brainState.rafId !== null) return;
+    function tick() {
+      if (state.route !== "brain") {
+        brainState.rafId = null;
+        return;
+      }
+      stepBrainGraphPhysics();
+      drawBrainGraph();
+      if (brainState.graphAlpha >= 0.01 || brainState.draggingNodeId !== null) {
+        brainState.rafId = requestAnimationFrame(tick);
+      } else {
+        brainState.rafId = null;
+      }
+    }
+    brainState.rafId = requestAnimationFrame(tick);
+  }
+
+  function bindBrainCanvasInteractions() {
+    const canvas = document.getElementById("brainGraphCanvas");
+    if (!canvas) return;
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function hitTestNode(x, y) {
+      for (let i = brainState.simNodes.length - 1; i >= 0; i--) {
+        const n = brainState.simNodes[i];
+        const r = brainNodeRadius(n) + 8;
+        const dx = x - n.x;
+        const dy = y - n.y;
+        if (dx * dx + dy * dy <= r * r) return n;
+      }
+      return null;
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      const pos = getPointerPos(e);
+      const hit = hitTestNode(pos.x, pos.y);
+      brainState.dragStartX = pos.x;
+      brainState.dragStartY = pos.y;
+      brainState.dragMoved = 0;
+      if (hit) {
+        brainState.draggingNodeId = hit.id;
+        hit.pinned = true;
+        brainState.graphAlpha = Math.max(brainState.graphAlpha, 0.35);
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = "grabbing";
+        startBrainGraphLoop();
+      }
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      const pos = getPointerPos(e);
+      if (brainState.draggingNodeId !== null) {
+        const node = brainState.nodeMap[brainState.draggingNodeId];
+        if (node) {
+          const padX = 56;
+          const padY = 38;
+          node.x = Math.max(padX, Math.min(brainState.graphW - padX, pos.x));
+          node.y = Math.max(padY, Math.min(brainState.graphH - padY, pos.y));
+          node.vx = 0;
+          node.vy = 0;
+          brainState.dragMoved = Math.hypot(pos.x - brainState.dragStartX, pos.y - brainState.dragStartY);
+          drawBrainGraph();
+        }
+        return;
+      }
+      const hov = hitTestNode(pos.x, pos.y);
+      const newHov = hov ? hov.id : null;
+      if (newHov !== brainState.hoveredNodeId) {
+        brainState.hoveredNodeId = newHov;
+        canvas.style.cursor = newHov !== null ? "grab" : "default";
+        drawBrainGraph();
+      }
+    });
+
+    function releaseDrag(e) {
+      const pos = getPointerPos(e);
+      if (brainState.draggingNodeId !== null) {
+        const node = brainState.nodeMap[brainState.draggingNodeId];
+        if (node) node.pinned = false;
+        const wasClick = brainState.dragMoved < 5;
+        const clickedId = brainState.draggingNodeId;
+        brainState.draggingNodeId = null;
+        canvas.style.cursor = "grab";
+        if (wasClick) {
+          brainState.selectedNodeId = clickedId;
+          updateBrainNodeInspector();
+        }
+        drawBrainGraph();
+      } else {
+        const dist = Math.hypot(pos.x - brainState.dragStartX, pos.y - brainState.dragStartY);
+        if (dist < 5 && !hitTestNode(pos.x, pos.y)) {
+          brainState.selectedNodeId = null;
+          updateBrainNodeInspector();
+          drawBrainGraph();
+        }
+      }
+    }
+
+    canvas.addEventListener("pointerup", releaseDrag);
+    canvas.addEventListener("pointercancel", releaseDrag);
+  }
+
+  function updateBrainStatusUI() {
+    const s = brainState.status || {};
+    const cEl = document.getElementById("brainStatConcepts");
+    const fEl = document.getElementById("brainStatFacts");
+    const uEl = document.getElementById("brainStatUnknowns");
+    const kEl = document.getElementById("brainStatSizeKb");
+    if (cEl) cEl.textContent = String(s.concepts_count || 0);
+    if (fEl) fEl.textContent = String(s.facts_count || 0);
+    if (uEl) uEl.textContent = String(s.pending_unknowns_count || 0);
+    if (kEl) kEl.textContent = Number(s.db_size_kb || 0).toFixed(2) + " KB";
+
+    const gm = document.getElementById("brainGraphMeta");
+    if (gm) {
+      const nNodes = (brainState.graph.nodes || []).length;
+      const nEdges = (brainState.graph.edges || []).length;
+      const tot = brainState.graph.total_concepts || nNodes;
+      gm.textContent = tot > nNodes
+        ? `Mostrando ${nNodes} de ${tot} conceptos · ${nEdges} aristas`
+        : `${nNodes} nodos · ${nEdges} conexiones`;
+    }
+  }
+
+  function updateBrainUnknownsUI() {
+    const listEl = document.getElementById("brainUnknownsList");
+    const countEl = document.getElementById("brainUnknownsCount");
+    if (!listEl) return;
+    const items = brainState.unknowns || [];
+    if (countEl) countEl.textContent = `${items.length} pendiente${items.length === 1 ? "" : "s"}`;
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:6px 2px;">Sin dudas pendientes. Haz una pregunta sobre un concepto nuevo para ver cómo el cerebro admite lo que no sabe.</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map(u => `
+      <div class="brain-unknown-item">
+        <div style="min-width:0;">
+          <strong>${escHtml(u.missing_concept)}</strong>
+          <small>${escHtml(u.question_text)}</small>
+        </div>
+        <button class="brain-btn brain-btn-emerald brain-btn-xs" data-teach-missing="${escHtml(u.missing_concept)}" ${brainState.offline ? "disabled" : ""}>Enseñar</button>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll("[data-teach-missing]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        prefillBrainTeach(btn.getAttribute("data-teach-missing"));
+      });
+    });
+  }
+
+  function prefillBrainTeach(subjectText) {
+    const subjEl = document.getElementById("teachSubject");
+    const objEl = document.getElementById("teachObject");
+    const cardEl = document.getElementById("brainTeachCard");
+    if (subjEl) subjEl.value = subjectText || "";
+    if (cardEl) {
+      cardEl.classList.remove("pulse-highlight");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("pulse-highlight");
+      setTimeout(() => cardEl.classList.remove("pulse-highlight"), 1400);
+    }
+    if (objEl) {
+      objEl.focus();
+    } else if (subjEl) {
+      subjEl.focus();
+    }
+  }
+
+  function updateBrainChatUI() {
+    const logEl = document.getElementById("brainChatLog");
+    if (!logEl) return;
+    if (brainState.chat.length === 0) {
+      logEl.innerHTML = `<div class="brain-chat-empty">Cerebro listo para conversar.<br/>Prueba <strong>«¿Quién eres?»</strong> o enséñale un hecho en el formulario inferior.</div>`;
+      return;
+    }
+    logEl.innerHTML = brainState.chat.map((m, idx) => {
+      if (m.role === "user") {
+        return `<div class="brain-msg user">${escHtml(m.text)}</div>`;
+      }
+      const d = m.data || {};
+      const isSel = idx === brainState.selectedChatIdx;
+      const known = Boolean(d.known);
+      const pct = (Number(d.confidence || 0) * 100).toFixed(1) + "%";
+      const steps = (d.reasoning_tree || []).length;
+      const maxHops = (d.conclusions || []).reduce((acc, c) => Math.max(acc, Number(c.hops || 1)), 1);
+      const badgeHtml = known
+        ? `<span class="brain-badge ok">✓ Confianza ${pct}</span>` +
+          (maxHops > 1 ? `<span class="brain-badge info">↳ ${maxHops} saltos</span>` : `<span class="brain-badge info">Directo</span>`) +
+          `<span class="brain-badge violet">${steps} paso${steps === 1 ? "" : "s"}</span>`
+        : `<span class="brain-badge warn">⚠ No lo sé</span>`;
+      return `
+        <div class="brain-msg brain ${known ? "" : "unknown"} ${isSel ? "selected" : ""}" data-chat-idx="${idx}" title="Haz clic para ver su árbol de razonamiento">
+          <div>${escHtml(d.answer_text || m.text || "")}</div>
+          <div class="brain-msg-meta">${badgeHtml}</div>
+        </div>
+      `;
+    }).join("");
+
+    logEl.querySelectorAll("[data-chat-idx]").forEach(el => {
+      el.addEventListener("click", () => {
+        const idx = Number(el.getAttribute("data-chat-idx"));
+        brainState.selectedChatIdx = idx;
+        const msg = brainState.chat[idx];
+        updateBrainHighlightsFromAnswer(msg ? msg.data : null);
+        updateBrainChatUI();
+        updateBrainReasoningTreeUI();
+        drawBrainGraph();
+      });
+    });
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function updateBrainReasoningTreeUI() {
+    const bodyEl = document.getElementById("brainTreeBody");
+    const metaEl = document.getElementById("brainTreeMeta");
+    if (!bodyEl) return;
+
+    const msg = (brainState.selectedChatIdx >= 0 && brainState.chat[brainState.selectedChatIdx])
+      ? brainState.chat[brainState.selectedChatIdx]
+      : null;
+
+    if (!msg || msg.role !== "brain") {
+      if (metaEl) metaEl.textContent = "Sin consulta seleccionada";
+      bodyEl.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);padding:12px 4px;">Haz una pregunta en el chat (o selecciona cualquier respuesta) para inspeccionar las fichas exactas, su fuente y la confianza paso a paso.</div>`;
+      return;
+    }
+
+    const d = msg.data || {};
+    if (!d.known) {
+      const missing = d.missing_concepts || [];
+      if (metaEl) metaEl.textContent = "Honestidad · No lo sé";
+      bodyEl.innerHTML = `
+        <div class="brain-conclusion-box unknown">
+          <strong>No hay cadena lógica suficiente.</strong><br/>
+          ${missing.length > 0
+            ? `Concepto faltante en memoria: <strong>${missing.map(escHtml).join(", ")}</strong>. Puedes enseñarlo ahora mismo para resolver la duda.`
+            : "No se encontraron hechos válidos (confianza ≥ 0.25) para responder esta consulta."}
+          ${missing.length > 0 ? `<div style="margin-top:8px;"><button class="brain-btn brain-btn-emerald brain-btn-xs" id="btnTreeTeachMissing" ${brainState.offline ? "disabled" : ""}>Enseñar «${escHtml(missing[0])}»</button></div>` : ""}
+        </div>
+      `;
+      const bTeach = document.getElementById("btnTreeTeachMissing");
+      if (bTeach) bTeach.addEventListener("click", () => prefillBrainTeach(missing[0]));
+      return;
+    }
+
+    const tree = d.reasoning_tree || [];
+    const pct = (Number(d.confidence || 0) * 100).toFixed(1) + "%";
+    if (metaEl) metaEl.textContent = `${tree.length} paso${tree.length === 1 ? "" : "s"} · Confianza final ${pct}`;
+
+    const stepsHtml = tree.map(s => {
+      const spct = (Number(s.confidence || 0) * 100).toFixed(1) + "%";
+      const rLabel = BRAIN_RULE_LABELS[s.rule] || s.rule || "Regla";
+      return `
+        <div class="brain-step">
+          <div class="brain-step-top">
+            <span class="brain-step-triple">
+              <span style="color:var(--text-muted);font-weight:500;">Paso ${escHtml(s.step)}:</span>
+              ${escHtml(s.subject)}
+              <span class="rel">—[${escHtml(s.relation)}]→</span>
+              ${escHtml(s.object)}
+            </span>
+            <span class="brain-badge ok tabular">${spct}</span>
+          </div>
+          <div class="brain-step-sub">
+            <span>Fuente: <strong>${escHtml(s.source || "usuario")}</strong></span>
+            <span>·</span>
+            <span>Regla: <strong>${escHtml(rLabel)}</strong></span>
+            <span>·</span>
+            <span>Frecuencia: ${Number(s.frequency || 0).toFixed(2)}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    bodyEl.innerHTML = `
+      <div class="brain-tree-list">${stepsHtml}</div>
+      <div class="brain-conclusion-box">
+        <strong>Conclusión final (${pct}):</strong> ${escHtml(d.answer_text || "")}
+      </div>
+    `;
+  }
+
+  function updateBrainNodeInspector() {
+    const box = document.getElementById("brainNodeInspector");
+    if (!box) return;
+    if (brainState.selectedNodeId === null || !brainState.nodeMap[brainState.selectedNodeId]) {
+      box.innerHTML = `<span style="color:var(--text-muted);">Haz clic en cualquier nodo del mapa mental para inspeccionar sus conexiones directas o arrástralo para reorganizarlo.</span>`;
+      return;
+    }
+    const node = brainState.nodeMap[brainState.selectedNodeId];
+    const outgoing = brainState.simEdges.filter(e => e.source_id === node.id);
+    const incoming = brainState.simEdges.filter(e => e.target_id === node.id);
+    const lines = [];
+    outgoing.forEach(e => {
+      const target = brainState.nodeMap[e.target_id];
+      if (!target) return;
+      lines.push(`<li><strong>${escHtml(node.display_name)}</strong> —<code>${escHtml(e.relation)}</code>→ <strong>${escHtml(target.display_name)}</strong> (${(e.confidence * 100).toFixed(0)}%, ${escHtml(e.source_title)})</li>`);
+    });
+    incoming.forEach(e => {
+      const src = brainState.nodeMap[e.source_id];
+      if (!src) return;
+      lines.push(`<li><strong>${escHtml(src.display_name)}</strong> —<code>${escHtml(e.relation)}</code>→ <strong>${escHtml(node.display_name)}</strong> (${(e.confidence * 100).toFixed(0)}%, ${escHtml(e.source_title)})</li>`);
+    });
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div><strong style="color:var(--accent-sky);">Nodo: ${escHtml(node.display_name)}</strong> <span style="color:var(--text-muted);font-size:11px;">(${outgoing.length} saliente${outgoing.length === 1 ? "" : "s"}, ${incoming.length} entrante${incoming.length === 1 ? "" : "s"})</span></div>
+        <button class="brain-btn brain-btn-xs" id="btnInspectAskNode" ${brainState.offline ? "disabled" : ""}>Preguntar sobre «${escHtml(node.display_name)}»</button>
+      </div>
+      ${lines.length ? `<ul>${lines.join("")}</ul>` : `<div style="color:var(--text-muted);margin-top:4px;">Sin conexiones visibles en el límite actual.</div>`}
+    `;
+    const askBtn = document.getElementById("btnInspectAskNode");
+    if (askBtn) {
+      askBtn.addEventListener("click", () => {
+        submitBrainQuestion(`¿Qué sabes de ${node.display_name}?`);
+      });
+    }
+  }
+
+  async function refreshBrainAll() {
+    if (window.location.protocol === "file:") {
+      markBrainOffline("file");
+      if (state.route === "brain") renderCognitiveBrainView(document.getElementById("workspaceMain"));
+      return false;
+    }
+    try {
+      const [statusData, unkData, graphData] = await Promise.all([
+        brainApiFetch("/api/brain/status"),
+        brainApiFetch("/api/brain/unknowns?status=pending"),
+        brainApiFetch("/api/brain/graph?limit=60")
+      ]);
+      brainState.status = statusData;
+      brainState.unknowns = unkData.unknowns || [];
+      brainState.graph = graphData;
+      brainState.offline = false;
+      brainState.offlineReason = "";
+
+      const banner = document.getElementById("brainOfflineBanner");
+      if (banner) banner.style.display = "none";
+
+      const stText = document.getElementById("topStatusText");
+      if (stText && state.route === "brain") {
+        stText.textContent = "Cerebro Cognitivo · SQLite Local · 0 % IA Gen";
+      }
+
+      updateBrainStatusUI();
+      updateBrainUnknownsUI();
+      syncBrainGraphSimulation();
+      updateBrainNodeInspector();
+      drawBrainGraph();
+      return true;
+    } catch (_) {
+      markBrainOffline("network");
+      if (state.route === "brain") renderCognitiveBrainView(document.getElementById("workspaceMain"));
+      return false;
+    }
+  }
+
+  async function submitBrainQuestion(questionText) {
+    const q = String(questionText || "").trim();
+    if (!q || brainState.offline) return;
+    brainState.chat.push({ role: "user", text: q });
+    updateBrainChatUI();
+    try {
+      const answer = await brainApiFetch("/api/brain/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q })
+      });
+      brainState.chat.push({ role: "brain", data: answer });
+      brainState.selectedChatIdx = brainState.chat.length - 1;
+      updateBrainHighlightsFromAnswer(answer);
+      updateBrainChatUI();
+      updateBrainReasoningTreeUI();
+      await refreshBrainAll();
+    } catch (err) {
+      brainState.chat.push({
+        role: "brain",
+        data: {
+          known: false,
+          answer_text: `No se pudo consultar el servidor local: ${err.message}`,
+          confidence: 0,
+          reasoning_tree: [],
+          missing_concepts: []
+        }
+      });
+      brainState.selectedChatIdx = brainState.chat.length - 1;
+      updateBrainChatUI();
+      updateBrainReasoningTreeUI();
+    }
+  }
+
+  async function submitBrainTeach(e) {
+    e.preventDefault();
+    if (brainState.offline) return;
+    const subjEl = document.getElementById("teachSubject");
+    const relEl = document.getElementById("teachRelation");
+    const objEl = document.getElementById("teachObject");
+    const confEl = document.getElementById("teachConfidence");
+    const srcEl = document.getElementById("teachSource");
+    const fbEl = document.getElementById("brainTeachFeedback");
+
+    const subject = subjEl.value.trim();
+    const relation = relEl.value;
+    const object = objEl.value.trim();
+    const confidence = Number(confEl.value || 0.9);
+    const source_title = (srcEl.value || "usuario").trim() || "usuario";
+
+    if (!subject || !object) {
+      if (fbEl) {
+        fbEl.className = "brain-feedback err";
+        fbEl.textContent = "Completa Sujeto y Objeto antes de guardar.";
+      }
+      return;
+    }
+
+    try {
+      const res = await brainApiFetch("/api/brain/teach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subject,
+          relation,
+          object,
+          frequency: 1.0,
+          confidence,
+          source_title,
+          source_type: "manual"
+        })
+      });
+      if (fbEl) {
+        const extra = res.resolved_unknowns > 0
+          ? ` (${res.resolved_unknowns} duda${res.resolved_unknowns === 1 ? "" : "s"} resuelta${res.resolved_unknowns === 1 ? "" : "s"})`
+          : "";
+        fbEl.className = "brain-feedback ok";
+        fbEl.textContent = `✓ Guardado: ${res.subject_name} —[${res.relation}]→ ${res.object_name}${extra}`;
+      }
+      objEl.value = "";
+      await refreshBrainAll();
+    } catch (err) {
+      if (fbEl) {
+        fbEl.className = "brain-feedback err";
+        fbEl.textContent = `Error al guardar: ${err.message}`;
+      }
+    }
+  }
+
+  function renderBrainResetBox() {
+    const box = document.getElementById("brainResetBox");
+    if (!box) return;
+    if (!brainState.confirmReset) {
+      box.innerHTML = `<button class="brain-btn brain-btn-danger-ghost" id="btnBrainReset" ${brainState.offline ? "disabled" : ""}>🗑 Reiniciar memoria</button>`;
+      const btn = document.getElementById("btnBrainReset");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          brainState.confirmReset = true;
+          renderBrainResetBox();
+        });
+      }
+      return;
+    }
+    box.innerHTML = `
+      <span style="font-size:11.5px;color:#fda4af;font-weight:600;">⚠️ ¿Borrar toda la memoria?</span>
+      <button class="brain-btn brain-btn-danger brain-btn-xs" id="btnBrainResetConfirm">Confirmar reinicio</button>
+      <button class="brain-btn brain-btn-xs" id="btnBrainResetCancel">Cancelar</button>
+    `;
+    document.getElementById("btnBrainResetCancel").addEventListener("click", () => {
+      brainState.confirmReset = false;
+      renderBrainResetBox();
+    });
+    document.getElementById("btnBrainResetConfirm").addEventListener("click", async () => {
+      try {
+        await brainApiFetch("/api/brain/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        brainState.confirmReset = false;
+        brainState.chat = [];
+        brainState.selectedChatIdx = -1;
+        brainState.selectedNodeId = null;
+        brainState.highlightedEdgeIds = new Set();
+        brainState.highlightedNodeIds = new Set();
+        brainState.highlightedNodeNames = new Set();
+        brainState.simNodes = [];
+        brainState.simEdges = [];
+        brainState.nodeMap = {};
+        const fbEl = document.getElementById("brainTeachFeedback");
+        if (fbEl) {
+          fbEl.className = "brain-feedback ok";
+          fbEl.textContent = "✓ Memoria reiniciada a estado en blanco.";
+        }
+        renderBrainResetBox();
+        updateBrainChatUI();
+        updateBrainReasoningTreeUI();
+        await refreshBrainAll();
+      } catch (err) {
+        brainState.confirmReset = false;
+        renderBrainResetBox();
+        const fbEl = document.getElementById("brainTeachFeedback");
+        if (fbEl) {
+          fbEl.className = "brain-feedback err";
+          fbEl.textContent = `Error al reiniciar: ${err.message}`;
+        }
+      }
+    });
+  }
+
+  function renderCognitiveBrainView(container) {
+    stopBrainGraphLoop();
+    const disabledAttr = brainState.offline ? "disabled" : "";
+    const offlineText = brainState.offlineReason === "file"
+      ? "Abriste <code>dist/nova_brain.html</code> directamente como archivo local (<code>file://</code>). Para usar la memoria SQLite en vivo y el razonador simbólico, ejecuta <code>python3 launch_nova_brain.py</code> y abre <code>http://127.0.0.1:8765/#brain</code>."
+      : "No se pudo conectar con la API local <code>/api/brain/*</code>. Verifica que <code>python3 launch_nova_brain.py</code> esté ejecutándose en <code>127.0.0.1:8765</code>.";
+
+    container.innerHTML = `
+      <div class="workspace-header">
+        <div>
+          <h1 class="workspace-title">🧠 Cerebro Cognitivo</h1>
+          <p class="workspace-sub">Memoria simbólica persistente en SQLite · Razonamiento paso a paso trazable · 100 % offline y 0 % IA generativa</p>
+        </div>
+        <div class="brain-chips">
+          <span class="brain-badge info">Ontología fija: 10 relaciones</span>
+          <span class="brain-badge ok">Máx. 3 saltos</span>
+          <span class="brain-badge violet">Canvas 2D nativo</span>
+        </div>
+      </div>
+
+      <div class="brain-offline-banner" id="brainOfflineBanner" style="display:${brainState.offline ? "flex" : "none"};">
+        <div><strong>Modo seguro sin servidor:</strong> ${offlineText}</div>
+        <button class="brain-btn brain-btn-xs" id="btnBrainRetry">🔄 Reintentar conexión</button>
+      </div>
+
+      <section class="brain-status-bar" aria-label="Estado de memoria en vivo">
+        <div class="brain-stat-card">
+          <span class="brain-stat-label">Conceptos</span>
+          <span class="brain-stat-value sky tabular" id="brainStatConcepts">${brainState.status.concepts_count || 0}</span>
+        </div>
+        <div class="brain-stat-card">
+          <span class="brain-stat-label">Hechos</span>
+          <span class="brain-stat-value emerald tabular" id="brainStatFacts">${brainState.status.facts_count || 0}</span>
+        </div>
+        <div class="brain-stat-card">
+          <span class="brain-stat-label">Dudas pendientes</span>
+          <span class="brain-stat-value amber tabular" id="brainStatUnknowns">${brainState.status.pending_unknowns_count || 0}</span>
+        </div>
+        <div class="brain-stat-card">
+          <span class="brain-stat-label">Peso memoria</span>
+          <span class="brain-stat-value violet tabular" id="brainStatSizeKb">${Number(brainState.status.db_size_kb || 0).toFixed(2)} KB</span>
+        </div>
+        <div class="brain-reset-box" id="brainResetBox"></div>
+      </section>
+
+      <div class="brain-grid">
+        <div class="brain-col">
+          <!-- Chat transparente -->
+          <section class="brain-card">
+            <div class="brain-card-head">
+              <h2 class="brain-card-title">💬 Chat de Consulta</h2>
+              <span class="brain-card-meta">Haz clic en cualquier respuesta para inspeccionarla</span>
+            </div>
+            <div class="brain-chips">
+              <button class="brain-chip" data-quick-q="¿Quién eres?" ${disabledAttr}>¿Quién eres?</button>
+              <button class="brain-chip" data-quick-q="¿Qué es un perro?" ${disabledAttr}>¿Qué es un perro?</button>
+              <button class="brain-chip" data-quick-q="¿Qué tiene un perro?" ${disabledAttr}>¿Qué tiene un perro?</button>
+              <button class="brain-chip" data-quick-q="¿Qué causa la lluvia?" ${disabledAttr}>¿Qué causa la lluvia?</button>
+            </div>
+            <div class="brain-chat-log" id="brainChatLog"></div>
+            <form class="brain-ask-row" id="brainAskForm">
+              <input class="brain-input" id="brainAskInput" type="text" placeholder="Escribe una pregunta en español..." autocomplete="off" ${disabledAttr} />
+              <button class="brain-btn brain-btn-primary" type="submit" id="btnBrainAsk" ${disabledAttr}>Preguntar</button>
+            </form>
+          </section>
+
+          <!-- Formulario compacto Enseñar Hecho -->
+          <section class="brain-card" id="brainTeachCard">
+            <div class="brain-card-head">
+              <h2 class="brain-card-title">✍️ Enseñar Hecho</h2>
+              <span class="brain-card-meta">Sujeto —[relación]→ Objeto</span>
+            </div>
+            <form id="brainTeachForm" class="brain-teach-grid">
+              <div class="brain-field">
+                <label for="teachSubject">Sujeto</label>
+                <input class="brain-input" id="teachSubject" type="text" placeholder="ej. perro" autocomplete="off" ${disabledAttr} />
+              </div>
+              <div class="brain-field">
+                <label for="teachRelation">Relación</label>
+                <select class="brain-select" id="teachRelation" ${disabledAttr}>
+                  ${BRAIN_RELATIONS.map(r => `<option value="${escHtml(r.value)}">${escHtml(r.label)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="brain-field">
+                <label for="teachObject">Objeto</label>
+                <input class="brain-input" id="teachObject" type="text" placeholder="ej. mamifero" autocomplete="off" ${disabledAttr} />
+              </div>
+              <div class="brain-field">
+                <label for="teachSource">Fuente</label>
+                <input class="brain-input" id="teachSource" type="text" value="usuario" autocomplete="off" ${disabledAttr} />
+              </div>
+              <div class="brain-field full">
+                <label for="teachConfidence">Confianza: <strong class="tabular" id="teachConfidenceVal">0.90</strong></label>
+                <div class="brain-slider-row">
+                  <span style="font-size:11px;color:var(--text-muted);">0.30</span>
+                  <input id="teachConfidence" type="range" min="0.3" max="1.0" step="0.05" value="0.9" ${disabledAttr} />
+                  <span style="font-size:11px;color:var(--text-muted);">1.00</span>
+                </div>
+              </div>
+              <div class="brain-field full" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;">
+                <span class="brain-feedback" id="brainTeachFeedback"></span>
+                <button class="brain-btn brain-btn-emerald" type="submit" id="btnBrainTeachSubmit" ${disabledAttr}>💾 Guardar hecho</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Dudas Pendientes -->
+          <section class="brain-card">
+            <div class="brain-card-head">
+              <h2 class="brain-card-title">❓ Dudas Pendientes</h2>
+              <span class="brain-card-meta tabular" id="brainUnknownsCount">0 pendientes</span>
+            </div>
+            <div class="brain-unknowns-list" id="brainUnknownsList"></div>
+          </section>
+        </div>
+
+        <div class="brain-col">
+          <!-- Árbol de Razonamiento -->
+          <section class="brain-card">
+            <div class="brain-card-head">
+              <h2 class="brain-card-title">🔎 Árbol de Razonamiento</h2>
+              <span class="brain-card-meta tabular" id="brainTreeMeta">Sin consulta seleccionada</span>
+            </div>
+            <div id="brainTreeBody"></div>
+          </section>
+
+          <!-- Mapa Mental Vivo (<canvas> 2D nativo) -->
+          <section class="brain-card">
+            <div class="brain-card-head">
+              <h2 class="brain-card-title">🕸️ Mapa Mental Vivo (Canvas 2D)</h2>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="brain-card-meta tabular" id="brainGraphMeta">0 nodos · 0 conexiones</span>
+                <button class="brain-btn brain-btn-xs" id="btnBrainRecenter">🎯 Centrar mapa</button>
+              </div>
+            </div>
+            <div class="brain-canvas-wrap">
+              <canvas id="brainGraphCanvas"></canvas>
+              <div class="brain-canvas-hint">Arrastra nodos · Clic para inspeccionar conexiones · Resaltado cian = razonamiento activo</div>
+            </div>
+            <div class="brain-node-inspector" id="brainNodeInspector"></div>
+          </section>
+        </div>
+      </div>
+    `;
+
+    renderBrainResetBox();
+    updateBrainChatUI();
+    updateBrainReasoningTreeUI();
+    updateBrainUnknownsUI();
+    updateBrainNodeInspector();
+    bindBrainCanvasInteractions();
+    drawBrainGraph();
+
+    const retryBtn = document.getElementById("btnBrainRetry");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", async () => {
+        if (window.location.protocol === "file:") return;
+        const ok = await refreshBrainAll();
+        if (ok) renderCognitiveBrainView(container);
+      });
+    }
+
+    document.querySelectorAll("[data-quick-q]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        submitBrainQuestion(btn.getAttribute("data-quick-q"));
+      });
+    });
+
+    const askForm = document.getElementById("brainAskForm");
+    const askInput = document.getElementById("brainAskInput");
+    if (askForm && askInput) {
+      askForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const q = askInput.value.trim();
+        if (!q) return;
+        askInput.value = "";
+        submitBrainQuestion(q);
+      });
+    }
+
+    const confSlider = document.getElementById("teachConfidence");
+    const confVal = document.getElementById("teachConfidenceVal");
+    if (confSlider && confVal) {
+      confSlider.addEventListener("input", () => {
+        confVal.textContent = Number(confSlider.value).toFixed(2);
+      });
+    }
+
+    const teachForm = document.getElementById("brainTeachForm");
+    if (teachForm) {
+      teachForm.addEventListener("submit", submitBrainTeach);
+    }
+
+    const recenterBtn = document.getElementById("btnBrainRecenter");
+    if (recenterBtn) {
+      recenterBtn.addEventListener("click", () => {
+        brainState.simNodes = [];
+        syncBrainGraphSimulation();
+      });
+    }
+
+    if (!brainState.offline) {
+      refreshBrainAll();
+    }
+  }
+
+  /* =====================================================================
      MODULAR PROJECT MODAL (+ AGREGAR PROYECTO)
      ===================================================================== */
   function initAddProjectModal() {
@@ -3330,10 +5077,13 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
      ===================================================================== */
   function renderApp() {
     stopPlayerLoop();
+    stopBrainGraphLoop();
     renderSidebar();
     const main = document.getElementById("workspaceMain");
     if (state.route === "costs") {
       renderAiCostsView(main);
+    } else if (state.route === "brain") {
+      renderCognitiveBrainView(main);
     } else if (state.projectView === "progress") {
       renderProgressView(main);
     } else if (state.projectView === "benchmark") {
@@ -3349,12 +5099,18 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
     document.getElementById("appSidebar").classList.toggle("collapsed");
   });
   document.getElementById("navGlobalCosts").addEventListener("click", () => {
-    state.route = "costs";
-    renderApp();
+    setRoute("costs");
   });
   document.getElementById("btnQuickCredits").addEventListener("click", () => {
-    state.route = "costs";
-    renderApp();
+    setRoute("costs");
+  });
+  window.addEventListener("hashchange", () => {
+    const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+    const target = h === "brain" ? "brain" : (h === "costs" ? "costs" : "project");
+    if (target !== state.route) {
+      state.route = target;
+      renderApp();
+    }
   });
 
   window.addEventListener("resize", () => {
@@ -3362,6 +5118,8 @@ const NOVA_DATA = {"registry":{"app_name":"NOVA Brain","app_subtitle":"Laborator
       const models = (NOVA_DATA.ai_costs && NOVA_DATA.ai_costs.models) || [];
       const activeModel = models.find(m => m.id === state.costModelId) || models[0];
       if (activeModel) drawStackedCostChart(computeCostForModel(activeModel, state.costUseCache));
+    } else if (state.route === "brain") {
+      drawBrainGraph();
     } else if (state.projectView === "progress") {
       drawDrivingEvolutionChart();
       drawPerceptionEvolutionChart();

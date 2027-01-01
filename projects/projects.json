@@ -30,6 +30,29 @@
         { "id": "benchmark", "label": "Benchmark 2,500 m", "icon": "📊" },
         { "id": "perception", "label": "Percepción HD + Lluvia", "icon": "👁️" }
       ]
+    },
+    {
+      "id": "cerebro-cognitivo",
+      "name": "Cerebro Cognitivo",
+      "short_name": "Cerebro Cognitivo",
+      "icon": "🧠",
+      "status": "active",
+      "status_label": "Fase 2 · Activo",
+      "version": "v1.0",
+      "category": "Memoria + Razonamiento Simbólico",
+      "description": "Núcleo cognitivo 100 % simbólico y trazable con memoria persistente en SQLite, razonamiento paso a paso (deducción, transitividad y herencia), dudas pendientes y mapa mental 2D vivo sin IA generativa.",
+      "data_dir": "data",
+      "tags": [
+        "SQLite Local",
+        "0 % IA Generativa",
+        "Razonamiento Trazable",
+        "Mapa Mental 2D"
+      ],
+      "repo_path": "/home/antigravity/nova-brain",
+      "created_at": "2026-12-31",
+      "views": [
+        { "id": "brain", "label": "Cerebro Cognitivo", "icon": "🧠" }
+      ]
     }
   ],
   "templates": [
